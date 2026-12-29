@@ -42,7 +42,7 @@ const lock = $("#lock"), dials = answer.map((_, i) => {
   const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span class="face"><svg aria-hidden="true"><use/></svg></span><em aria-hidden="true">${"●".repeat(i + 1)}</em>`;
   b.addEventListener("click", () => turn(i, dial[i] + 1)); lock.append(b); return b;
 });
-let dial = [2, 2, 2], known = new Set(), hints = 0, solved = false;
+let dial = [2, 2, 2], solved = false;
 function turn(i, v, quiet) {
   if (solved && !quiet) return; dial[i] = v % 4; const b = dials[i]; $("use", b).setAttribute("href", "#s-" + signs[dial[i]]);
   b.setAttribute("aria-label", `${i + 1}: ${names[dial[i]]}`); b.classList.remove("turn"); void b.offsetWidth; b.classList.add("turn");
@@ -55,28 +55,20 @@ async function unlock() {
   $("#himeji").classList.remove("under"); history.pushState(null, "", "#himeji"); show("himeji"); busy = false;
 }
 function reset() {
-  solved = false; hints = 0; known.clear(); door.classList.remove("open", "through"); lock.classList.remove("off"); [0, 1, 2].forEach(i => turn(i, 2, true));
-  light(true); scroll.setAttribute("aria-pressed", "false"); sips = 0; pour(); said.textContent = ""; hint.textContent = en ? "Hint" : "ヒント";
+  solved = false; door.classList.remove("open", "through"); lock.classList.remove("off"); [0, 1, 2].forEach(i => turn(i, 2, true));
+  light(true); scroll.setAttribute("aria-pressed", "false"); sips = 0; pour(); said.textContent = "";
 }
 
 /* ---------- things in the room ---------- */
-const scroll = $("#scroll"), lamp = $("#lamp"), hint = $("#hint"), cup = $("#tea"), close = $("#close"), sip = $("#sip");
+const scroll = $("#scroll"), lamp = $("#lamp"), cup = $("#tea"), close = $("#close"), sip = $("#sip");
 let sips = 0;
-scroll.addEventListener("click", () => { const up = scroll.getAttribute("aria-pressed") !== "true"; scroll.setAttribute("aria-pressed", up); if (up) { known.add("scroll"); say("鳥が、いました。", "A bird, two dots."); } });
+scroll.addEventListener("click", () => { const up = scroll.getAttribute("aria-pressed") !== "true"; scroll.setAttribute("aria-pressed", up); if (up) { say("鳥が、いました。", "A bird, two dots."); } });
 const light = on => { lamp.setAttribute("aria-pressed", on); door.classList.toggle("dark", !on); header(); };
-lamp.addEventListener("click", () => { const on = lamp.getAttribute("aria-pressed") !== "true"; light(on); if (!on) { known.add("lamp"); say("月が、出ました。", "A moon, three dots."); } });
+lamp.addEventListener("click", () => { const on = lamp.getAttribute("aria-pressed") !== "true"; light(on); if (!on) { say("月が、出ました。", "A moon, three dots."); } });
 const pour = () => { $$("img", sip).forEach((m, i) => m.classList.toggle("on", i === sips)); $("img", cup).src = `/trivia/cup-${sips}.webp`; };
 cup.addEventListener("click", () => close.showModal());
-sip.addEventListener("click", () => { if (sips === 3) return close.close(); sips++; pour(); if (sips === 3) { known.add("cup"); say("底に、花。", "A flower, one dot."); sip.setAttribute("aria-label", en ? "Empty. A flower and one dot are painted inside" : "飲みほした湯のみ。底に、花と点がひとつ"); } });
+sip.addEventListener("click", () => { if (sips === 3) return close.close(); sips++; pour(); if (sips === 3) { say("底に、花。", "A flower, one dot."); sip.setAttribute("aria-label", en ? "Empty. A flower and one dot are painted inside" : "飲みほした湯のみ。底に、花と点がひとつ"); } });
 close.addEventListener("click", e => { if (e.target === close) close.close(); });
-hint.addEventListener("click", () => {
-  if (solved) return;
-  if (hints > 3) { answer.forEach((v, i) => setTimeout(() => { turn(i, v, true); if (i === 2) unlock(); }, i * 260)); return; }
-  const next = [["cup", cup, "お茶を、飲みほす。", "Drink up."], ["scroll", scroll, "掛け軸の、うら。", "Behind the scroll."], ["lamp", lamp, "あかりを、消す。", "Put out the light."]].find(h => !known.has(h[0]) && hints < 3);
-  if (next) { known.add(next[0]); say(next[2], next[3]); look(next[1]); hints++; }
-  else { hints = 4; say("点の数が、順番。", "Count the dots."); look(lock); hint.textContent = en ? "Open it for me" : "あけてもらう"; }
-});
-const look = el => { el.classList.remove("look"); void el.offsetWidth; el.classList.add("look"); };
 
 /* ---------- petals and herons in the air ---------- */
 const air = $("#air"), sky = air.getContext("2d"); let petals = [], herons = [], ratio = 1, hand = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };

@@ -85,8 +85,6 @@ main{position:static}
 .lock em{font-style:normal;font-size:9px;letter-spacing:.25em;margin-right:-.25em;line-height:1}
 .lock.off{translate:-50% 46svh;rotate:14deg;opacity:0;pointer-events:none}
 .scroll:focus-visible,.lamp:focus-visible,.cup:focus-visible,.lock button:focus-visible{outline-color:#24110A;box-shadow:0 0 0 4px #FFF6E6}
-.look{animation:look 1s 2}
-@keyframes look{25%{rotate:3deg}50%{rotate:-3deg}75%{rotate:1.5deg}}
 
 .door .words{position:absolute;left:max(5vw,20px);bottom:max(34px,env(safe-area-inset-bottom));display:grid;gap:4px;pointer-events:none;transition:color .5s}
 .series{font-weight:900;font-size:clamp(15px,1.3vw,19px)}
@@ -157,7 +155,7 @@ main{position:static}
   .door .words{bottom:max(26px,env(safe-area-inset-bottom))}
   .door h1{font-size:clamp(23px,7vw,44px)}
   .ask{bottom:max(18px,env(safe-area-inset-bottom))}
-  #said{position:absolute;right:0;bottom:46px;width:max-content;max-width:88vw}
+  #said{width:max-content;max-width:88vw}
   .lamp{top:calc(var(--f) + 16px)}
   .art img{object-position:49% 100%;height:78%}
   .trivia.at-himeji header{background:#FFFDF4E8;padding-block:8px}.trivia.at-himeji header nav,.trivia.at-himeji .logo{background:none;padding:0}
