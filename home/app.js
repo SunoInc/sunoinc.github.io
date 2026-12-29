@@ -37,7 +37,7 @@ function slopes() {
 }
 
 /* ---------- the worlds inside the cup ---------- */
-// The tea in the first cup follows the visitor's clock. "?tea=0" to "?tea=3" fixes it.
+// Every visit starts with sencha; "Change the tea" moves on. "?tea=0" to "?tea=3" picks one for checking.
 const teas = [
   { bg: "#C9DB74", ink: "#1A260C", c: ["#C2C94A", "#9DB034", "#6E8A1C"], bit: "#4C6410", shade: "#33450A" },
   { bg: "#F2BE84", ink: "#3A1906", c: ["#DE9345", "#BE6E2B", "#843F14"], bit: "#5A2A0C", shade: "#4A200A" },
@@ -47,8 +47,8 @@ const teas = [
 const teaScene = (() => {
   const bits = Array.from({ length: 70 }, () => ({ a: rand(0, TAU), r: Math.sqrt(Math.random()) * .92, s: rand(1, 2.8), v: rand(.02, .06) }));
   const things = [[.22, -.12, 1], [-.36, .3, .8], [.1, .52, .62]].map(([x, y, z]) => ({ x, y, z, vx: 0, vy: 0, a: rand(0, 6) })); things[0].a = .7; let back = 0;
-  const hour = new Date().getHours(), asked = /[?&]tea=([0-3])/.exec(location.search);
-  let kind = asked ? +asked[1] : hour >= 5 && hour < 11 ? 0 : hour >= 11 && hour < 16 ? 1 : hour >= 16 && hour < 20 ? 2 : 3, before = kind, turned = -9, lucky = -9, star = things[0];
+  const asked = /[?&]tea=([0-3])/.exec(location.search);
+  let kind = asked ? +asked[1] : 0, before = kind, turned = -9, lucky = -9, star = things[0];
   const stem = (c, m) => {
     c.fillStyle = "#6B4A1E"; c.beginPath(); c.roundRect(-10, -46, 20, 92, 9); c.fill();
     c.fillStyle = "#A87C3A"; c.beginPath(); c.roundRect(-10, -46, 9, 92, [9, 0, 0, 9]); c.fill();
