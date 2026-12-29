@@ -17,8 +17,8 @@ APP_ID = {"fish": "", "himeji": ""}  # Fish 6852492329 / 姫路 6853162241
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / "tools/index.src.html").read_text()
 HEAD = {
-    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を一杯飲むあいだに、ぜんぶ触れる。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
-    "en": ("sunosuno | A product studio for a tea break", "Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
+    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
+    "en": ("sunosuno | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
 }
 
 SHOTS = {

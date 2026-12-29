@@ -39,7 +39,7 @@ p{text-wrap:pretty;word-break:auto-phrase}
 #served{display:grid;max-width:27em;font-size:15px;line-height:1.75}
 #served p{grid-area:1/1;visibility:hidden}
 #served .on{visibility:visible}
-#served b{display:block;font-weight:900;font-size:17px}
+#served b{font-weight:900;margin-right:.8em}
 .burn{display:grid;gap:6px}
 .burn label{font-weight:700;font-size:15px}
 .burn>div{display:flex;gap:8px}
