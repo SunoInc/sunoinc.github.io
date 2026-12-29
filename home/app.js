@@ -39,14 +39,14 @@ function slopes() {
 /* ---------- the worlds inside the cup ---------- */
 // The tea in the first cup follows the visitor's clock. "?tea=0" to "?tea=3" fixes it.
 const teas = [
-  { bg: "#C9DB74", ink: "#1A260C", c: ["#C2C94A", "#9DB034", "#6E8A1C"], bit: "#4C6410", shade: "#33450A", ja: "朝の一杯は、煎茶です。", en: "This morning’s cup is sencha." },
-  { bg: "#F2BE84", ink: "#3A1906", c: ["#DE9345", "#BE6E2B", "#843F14"], bit: "#5A2A0C", shade: "#4A200A", ja: "お昼の一杯は、ほうじ茶です。", en: "This afternoon’s cup is hojicha." },
-  { bg: "#EF9C82", ink: "#3D0F0A", c: ["#D2602F", "#A83A22", "#6B1C14"], bit: "#571710", shade: "#4A120C", ja: "夕方の一杯は、レモンティーです。", en: "This evening’s cup is lemon tea." },
-  { bg: "#26315E", ink: "#FDF1C8", c: ["#F6DC83", "#E0B546", "#AD7F27"], bit: "#7E5A18", shade: "#5C3F0E", ja: "夜の一杯は、カモミールティーです。", en: "Tonight’s cup is chamomile." }
+  { bg: "#C9DB74", ink: "#1A260C", c: ["#C2C94A", "#9DB034", "#6E8A1C"], bit: "#4C6410", shade: "#33450A" },
+  { bg: "#F2BE84", ink: "#3A1906", c: ["#DE9345", "#BE6E2B", "#843F14"], bit: "#5A2A0C", shade: "#4A200A" },
+  { bg: "#EF9C82", ink: "#3D0F0A", c: ["#D2602F", "#A83A22", "#6B1C14"], bit: "#571710", shade: "#4A120C" },
+  { bg: "#26315E", ink: "#FDF1C8", c: ["#F6DC83", "#E0B546", "#AD7F27"], bit: "#7E5A18", shade: "#5C3F0E" }
 ];
 const teaScene = (() => {
   const bits = Array.from({ length: 70 }, () => ({ a: rand(0, TAU), r: Math.sqrt(Math.random()) * .92, s: rand(1, 2.8), v: rand(.02, .06) }));
-  const things = [[.22, -.12, 1], [-.36, .3, .8], [.1, .52, .62]].map(([x, y, z]) => ({ x, y, z, vx: 0, vy: 0, a: rand(0, 6) })); things[0].a = .7;
+  const things = [[.22, -.12, 1], [-.36, .3, .8], [.1, .52, .62]].map(([x, y, z]) => ({ x, y, z, vx: 0, vy: 0, a: rand(0, 6) })); things[0].a = .7; let back = 0;
   const hour = new Date().getHours(), asked = /[?&]tea=([0-3])/.exec(location.search);
   let kind = asked ? +asked[1] : hour >= 5 && hour < 11 ? 0 : hour >= 11 && hour < 16 ? 1 : hour >= 16 && hour < 20 ? 2 : 3, before = kind, turned = -9, lucky = -9, star = things[0];
   const stem = (c, m) => {
@@ -88,10 +88,11 @@ const teaScene = (() => {
     tap(x, y, t) {
       const hit = (kind === 3 ? things : [things[0]]).find(p => Math.hypot(x - p.x, y - p.y) < (kind === 2 ? .27 : .2)); if (!hit) return;
       lucky = t; star = hit;
-      say(0, ...[["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["レモンをひと回し。さわやかになりました。", "A swirl of lemon. Fresher already."], ["花がひらきました。よく眠れますように。", "A flower opened. Sleep well tonight."]][kind]);
+      say(0, ...[["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["レモンをひと回し。さわやかになりました。", "A swirl of lemon. Fresher already."], ["花がひらきました。よく眠れますように。", "A flower opened. Sleep well tonight."]][kind]); self.serve(4);
     },
     next(t) { before = kind; kind = (kind + 1) % 4; turned = t; self.bg = teas[kind].bg; self.ink = teas[kind].ink; shown = ""; for (let i = 0; i < 4; i++) poke(rand(-.4, .4), rand(-.4, .4), .9); self.serve(); },
-    serve() { says[0].textContent = teas[kind][en ? "en" : "ja"]; }
+    // The note about this tea; a tapped surprise borrows its place for a moment
+    serve(note = kind) { clearTimeout(back); $$("#served p").forEach((p, i) => p.classList.toggle("on", i === note)); if (note === 4) back = setTimeout(self.serve, 5000); }
   };
   return self;
 })();
@@ -418,6 +419,7 @@ if (!gl) { document.body.classList.add("nogl"); canvas.width = canvas.height = S
 /* ---------- layout, scroll, pointer ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)"), sections = $$(".scene"), menu = $("#menu"), texts = $$(".txt");
 let vw = 0, vh = 0, ch = 0, ratio = 1, quality = 1, cup = { x: 0, y: 0, r: 1 }, seats = [], tops = [], menuTop = 0;
+// Follows the "reduce motion" setting of the device
 let paused = still.matches, awake = 0, time = 0, last = 0, raf = 0, at = 0, tilt = [0, 0], aim = [0, 0], slow = 0, idle = 1.5;
 function layout() {
   vw = document.documentElement.clientWidth; vh = innerHeight; ch = canvas.clientHeight || vh; ratio = Math.min(devicePixelRatio || 1, vw < 700 ? 2 : 1.75) * quality;
@@ -495,12 +497,8 @@ $("#worry").addEventListener("input", () => { poke(rand(-.3, .3), rand(-.1, .1),
 addEventListener("scroll", () => { document.body.classList.toggle("away", scrollY > menuTop - 60); wake(.12); }, { passive: true });
 addEventListener("resize", layout); document.addEventListener("visibilitychange", () => { last = performance.now(); go(); });
 
-/* ---------- motion switch ---------- */
-const pauseBtn = $("#pause");
-const label = () => { pauseBtn.textContent = paused ? (en ? "Play motion" : "動きを再生") : (en ? "Pause motion" : "動きを止める"); };
-pauseBtn.addEventListener("click", () => { paused = !paused; awake = 0; label(); wake(.1); });
 // Tabbing into a scene that is still faded out brings that scene fully into view
 document.addEventListener("focusin", e => { const t = e.target.closest?.(".txt"); if (t && +getComputedStyle(t).opacity < .95) scrollTo({ top: t.parentNode.offsetTop + 10, behavior: "instant" }); });
-still.addEventListener("change", () => { paused = still.matches; label(); wake(.1); });
-teaScene.serve(); label(); layout(); document.fonts?.ready.then(() => { layout(); wake(1); });
+still.addEventListener("change", () => { paused = still.matches; wake(.1); });
+teaScene.serve(); layout(); document.fonts?.ready.then(() => { layout(); wake(1); });
 }

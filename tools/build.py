@@ -17,8 +17,8 @@ APP_ID = {"fish": "", "himeji": ""}  # Fish 6852492329 / 姫路 6853162241
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / "tools/index.src.html").read_text()
 HEAD = {
-    "ja": ("sunosuno | ひと息つける、小さなアプリ", "お茶を一杯飲むあいだに、ぜんぶ触れる。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
-    "en": ("sunosuno | Little apps for a tea break", "Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
+    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を一杯飲むあいだに、ぜんぶ触れる。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
+    "en": ("sunosuno | A product studio for a tea break", "Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
 }
 
 SHOTS = {
@@ -49,7 +49,6 @@ def page(lang):
         s = s.replace('<html lang="ja">', '<html lang="en">')
         s = re.sub(r'<(\w+)([^<>]*?) data-en="([^"]*)"([^<>]*)>.*?</\1>', r"<\1\2\4>\3</\1>", s, flags=re.S)
         s = re.sub(r'placeholder="[^"]*" data-en-ph="([^"]*)"', r'placeholder="\1"', s)
-        s = s.replace(">動きを止める<", ">Pause motion<")
     else:
         s = re.sub(r' data-en(-ph)?="[^"]*"', "", s)
     head = f"""<title>{title}</title>
