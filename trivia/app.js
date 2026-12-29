@@ -14,21 +14,26 @@ const tag = (href, text, name, kind) => {
   const a = document.createElement("a"), s = document.createElement("span"); a.href = href; a.setAttribute("aria-label", name); a.className = kind; s.textContent = text; if (text.length < 3 && kind) s.className = "q"; a.append(s); tags.append(a); return a;
 };
 series.forEach(r => tag("#" + r.id, r.dataset.tag, r.dataset.tag, ""));
-tag("#next", "？", en ? "The next room" : "つぎの部屋", "soon");
-for (let i = 0; i < blanks; i++) tag("#next", "？", en ? "A room to come" : "これからの部屋", "blank")
-  .addEventListener("click", e => { if (here !== "next") return; e.preventDefault(); const a = e.currentTarget; a.classList.remove("no"); void a.offsetWidth; a.classList.add("no"); });
+// Every "?" leads to the same room; the one that was pressed turns red
+const soon = Array.from({ length: blanks + 1 }, () => tag("#next", "？", en ? "The next room" : "つぎの部屋", "soon")); let mark = soon[0];
+soon.forEach(a => a.addEventListener("click", e => {
+  if (here !== "next") { mark = a; return; }
+  e.preventDefault(); if (busy) return;
+  if (a === mark) { a.classList.remove("no"); void a.offsetWidth; a.classList.add("no"); return; }
+  mark = a; go("next", true);
+}));
 
 /* ---------- moving between rooms ---------- */
 const show = id => {
-  here = id; rooms.forEach(r => r.classList.toggle("on", r.id === id));
+  here = id; if (id !== "next") mark = soon[0]; rooms.forEach(r => r.classList.toggle("on", r.id === id));
   document.body.style.setProperty("--ink", id === "himeji" ? "#0D2A40" : id === "next" ? "#2A1410" : "#24110A");
-  $$("a", tags).forEach(a => { const on = a.hash === "#" + id && !a.classList.contains("blank"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  document.body.classList.toggle("at-himeji", id === "himeji"); header(); if (id === "door") reset(); if (id !== "himeji") petals = herons = []; if (id === "next") fit(); start();
+  $$("a", tags).forEach(a => { const on = a.hash === "#" + id && (id !== "next" || a === mark); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  document.body.classList.toggle("at-himeji", id === "himeji"); header(); if (id === "door") reset(); if (id !== "himeji") petals = herons = []; if (id === "next") { holes = []; fit(); } start();
 };
 const header = () => { document.body.style.setProperty("--ink", here === "himeji" ? "#0D2A40" : here === "door" && door.classList.contains("dark") ? "#FFF6E0" : "#24110A"); };
 const wipe = $(".wipe");
-async function go(id) {
-  if (busy || id === here) return; busy = true;
+async function go(id, again) {
+  if (busy || (id === here && !again)) return; busy = true;
   wipe.classList.add("run"); void wipe.offsetWidth; wipe.classList.add("shut"); await wait(520);
   show(id); await wait(120); wipe.classList.remove("shut"); await wait(460); wipe.classList.remove("run"); busy = false;
   const want = room(); if (want !== here) go(want);

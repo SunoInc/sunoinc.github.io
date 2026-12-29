@@ -17,7 +17,6 @@ main{position:static}
 #tags span{padding-top:12px}
 :lang(en) #tags span,#tags .q{writing-mode:horizontal-tb;letter-spacing:0;font-size:13px}
 #tags a .q{font-size:22px;opacity:1}
-#tags .blank span{background:linear-gradient(100deg,#D8B179,#B98C50)}
 #tags [aria-current] span{background:linear-gradient(100deg,#D9583A,#B3321C);color:#FFF6E6}
 #tags a:hover{animation:swing 1.1s ease-in-out}
 #tags a.no{animation:swing .7s ease-in-out}
