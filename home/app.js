@@ -46,13 +46,25 @@ const teas = [
 ];
 const teaScene = (() => {
   const bits = Array.from({ length: 70 }, () => ({ a: rand(0, TAU), r: Math.sqrt(Math.random()) * .92, s: rand(1, 2.8), v: rand(.02, .06) }));
-  const things = [[.22, -.12, 1], [-.36, .3, .8], [.1, .52, .62]].map(([x, y, z]) => ({ x, y, z, vx: 0, vy: 0, a: rand(0, 6) })); things[0].a = .7; let back = 0;
+  const things = [[.22, -.12, 1], [-.36, .3, .8], [.1, .52, .62]].map(([x, y, z]) => ({ x, y, z, vx: 0, vy: 0, a: rand(0, 6) })); things[0].a = .7;
+  let back = 0, calm = 0, up = 0, rise = -9; // calm: seconds since the tea was last stirred, up: 0 lying to 1 standing
   const asked = /[?&]tea=([0-3])/.exec(location.search);
   let kind = asked ? +asked[1] : 0, before = kind, turned = -9, lucky = -9, star = things[0];
-  const stem = (c, m) => {
-    c.fillStyle = "#6B4A1E"; c.beginPath(); c.roundRect(-10, -46, 20, 92, 9); c.fill();
-    c.fillStyle = "#A87C3A"; c.beginPath(); c.roundRect(-10, -46, 9, 92, [9, 0, 0, 9]); c.fill();
-    c.fillStyle = "#D9B36C"; c.beginPath(); c.ellipse(0, -44, 10, 5, 0, 0, TAU); c.fill();
+  // Lying on the tea, or standing with its foot under the surface
+  const stem = c => {
+    const top = mix(-46, -58, up), foot = mix(46, 0, up);
+    if (up > .02) {
+      c.globalAlpha = up * .3; c.fillStyle = "#6B4A1E"; c.beginPath(); c.roundRect(-9, -4, 18, 40, 9); c.fill();
+      c.globalAlpha = up * .55; c.strokeStyle = "#FFFDE6"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 0, 18, 8, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
+    }
+    const r = mix(9, 5, up);
+    c.fillStyle = "#6B4A1E"; c.beginPath(); c.roundRect(-10, top, 20, foot - top + 4 * up, r); c.fill();
+    c.fillStyle = "#A87C3A"; c.beginPath(); c.roundRect(-10, top, 9, foot - top + 4 * up, [r, 0, 0, r]); c.fill();
+    c.fillStyle = "#D9B36C"; c.beginPath(); c.ellipse(0, top + 2, 10, mix(5, 6.5, up), 0, 0, TAU); c.fill();
+  };
+  const stand = t => {
+    const p = things[0]; rise = lucky = t; star = p; calm = 9; p.a = Math.atan2(Math.sin(p.a), Math.cos(p.a)); poke(p.x, p.y, 1.1, 3);
+    say(0, "茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."); self.serve(4);
   };
   const lemon = c => {
     disc(c, 0, 0, 98, "#F2C322"); disc(c, 0, 0, 90, "#FFF6CF"); c.fillStyle = "#FFDF5C";
@@ -68,6 +80,8 @@ const teaScene = (() => {
     bg: teas[kind].bg, ink: teas[kind].ink,
     draw(c, t, dt) {
       const tea = teas[kind], k = (t - turned) / .9;
+      // Left alone for three seconds, the tea stem stands up
+      if (kind < 2) { if (calm < 3 && (calm += dt) >= 3) stand(t); up = clamp(up + (calm > 3 ? dt / .7 : -dt / .35)); }
       paint(c, k < 1 ? before : kind); c.fillRect(0, 0, S, S);
       if (k < 1) { paint(c, kind); c.beginPath(); c.arc(C, C, smooth(k) * S * .75, 0, TAU); c.fill(); }
       for (const b of bits) { b.a += b.v * dt; c.globalAlpha = .26; disc(c, C + Math.cos(b.a) * b.r * C, C + Math.sin(b.a) * b.r * C, b.s, tea.bit); }
@@ -78,19 +92,21 @@ const teaScene = (() => {
         const d = Math.hypot(p.x, p.y); if (d > limit) { p.x *= limit / d; p.y *= limit / d; p.vx *= -.4; p.vy *= -.4; }
         const x = C + p.x * C, y = C + p.y * C + Math.sin(t * 1.6 + p.z * 5) * 2, z = kind === 3 ? p.z * 1.1 : 1;
         c.save(); c.globalAlpha = .28; c.fillStyle = tea.shade;
-        if (kind < 2) { c.translate(x + 16, y + 22); c.rotate(p.a + .1); c.beginPath(); c.ellipse(0, 0, 13, 46, 0, 0, TAU); c.fill(); } else disc(c, x + 14, y + 20, (kind === 2 ? 99 : 72) * z, tea.shade);
+        if (kind < 2) { const u = smooth(up); c.translate(x + mix(16, 22, u), y + mix(22, 14, u)); c.rotate(mix(p.a + .1, -1, u)); c.beginPath(); c.ellipse(0, 0, mix(13, 9, u), mix(46, 30, u), 0, 0, TAU); c.fill(); } else disc(c, x + 14, y + 20, (kind === 2 ? 99 : 72) * z, tea.shade);
         c.restore();
-        c.save(); c.translate(x, y); c.rotate(p.a + Math.sin(t * 1.6) * .05); c.scale(z, z); [stem, stem, lemon, daisy][kind](c); c.restore();
+        const u = kind < 2 ? smooth(up) : 0, sway = u * Math.sin((t - rise) * 7) * .34 * Math.exp(-(t - rise) * 1.5);
+        c.save(); c.translate(x, y); c.rotate(p.a * (1 - u) + sway + Math.sin(t * 1.6) * .05); c.scale(z, z); [stem, stem, lemon, daisy][kind](c); c.restore();
       }
       if (t - lucky < 1.6) { const x = C + star.x * C, y = C + star.y * C, k = (t - lucky) / 1.6, r = kind > 1 ? 45 : 0; c.strokeStyle = "#FFF9D8"; c.lineCap = "round"; c.lineWidth = 6 * (1 - k); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c.beginPath(); c.moveTo(x + Math.cos(a) * (r + 60 + k * 50), y + Math.sin(a) * (r + 60 + k * 50)); c.lineTo(x + Math.cos(a) * (r + 76 + k * 90), y + Math.sin(a) * (r + 76 + k * 90)); c.stroke(); } }
     },
-    move(x, y, vx, vy) { for (const p of things) { const d = Math.hypot(x - p.x, y - p.y); if (d < .6) { p.vx += vx * (.6 - d) * .5; p.vy += vy * (.6 - d) * .5; } } },
+    move(x, y, vx, vy) { if (Math.hypot(vx, vy) > .25) calm = 0; for (const p of things) { const d = Math.hypot(x - p.x, y - p.y); if (d < .6) { p.vx += vx * (.6 - d) * .5; p.vy += vy * (.6 - d) * .5; } } },
     tap(x, y, t) {
-      const hit = (kind === 3 ? things : [things[0]]).find(p => Math.hypot(x - p.x, y - p.y) < (kind === 2 ? .27 : .2)); if (!hit) return;
+      const hit = (kind === 3 ? things : [things[0]]).find(p => Math.hypot(x - p.x, y - p.y) < (kind === 2 ? .27 : .2)); if (!hit) { calm = 0; return; }
+      if (kind < 2) return stand(t);
       lucky = t; star = hit;
-      say(0, ...[["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["茶柱が立ちました。いいことがありそうです。", "An upright tea stem. That means good luck."], ["レモンをひと回し。さわやかになりました。", "A swirl of lemon. Fresher already."], ["花がひらきました。よく眠れますように。", "A flower opened. Sleep well tonight."]][kind]); self.serve(4);
+      say(0, ...[["レモンをひと回し。さわやかになりました。", "A swirl of lemon. Fresher already."], ["花がひらきました。よく眠れますように。", "A flower opened. Sleep well tonight."]][kind - 2]); self.serve(4);
     },
-    next(t) { before = kind; kind = (kind + 1) % 4; turned = t; self.bg = teas[kind].bg; self.ink = teas[kind].ink; shown = ""; for (let i = 0; i < 4; i++) poke(rand(-.4, .4), rand(-.4, .4), .9); self.serve(); },
+    next(t) { before = kind; kind = (kind + 1) % 4; turned = t; calm = up = 0; self.bg = teas[kind].bg; self.ink = teas[kind].ink; shown = ""; for (let i = 0; i < 4; i++) poke(rand(-.4, .4), rand(-.4, .4), .9); self.serve(); },
     // The note about this tea; a tapped surprise borrows its place for a moment
     serve(note = kind) { clearTimeout(back); $$("#served p").forEach((p, i) => p.classList.toggle("on", i === note)); if (note === 4) back = setTimeout(self.serve, 5000); }
   };
@@ -385,10 +401,6 @@ void main(){
    else{float mm=smoothstep(e+.03,e-.03,k);tea=mix(texture(A,uv).rgb,texture(B,uv).rgb,mm);tea+=.35*smoothstep(.09,.0,abs(k-e))*wet;}
    vec3 N=normalize(vec3(-g*1.7,1.));vec3 H=normalize(vec3(L.x*.75,L.y*.75,1.5));
    tea+=wet*(.75*pow(max(dot(N,normalize(vec3(L*.62,1.))),0.),90.)+.5*(dot(N.xy,L)));
-   // window light on the surface
-   vec2 v=q-g*.9-vec2(-.42,-.52);v=mat2(.94,.34,-.34,.94)*v;vec2 b=abs(v);vec2 pane=abs(b-vec2(.115,.14));
-   float win=smoothstep(.107,.099,pane.x)*smoothstep(.132,.124,pane.y);win*=smoothstep(.95,.8,rq);
-   tea+=win*.17*wet;
    float sd=smoothstep(.80,1.12,length(q-(-L)*(.10+.12*dep)));tea*=1.-(.5-.22*smoothstep(.6,1.,dep))*sd;
    tea*=1.-.42*smoothstep(.90,1.,rq)*wet;tea+=.32*wet*smoothstep(.022,.0,abs(rq-.984))*(.5-.5*dot(q,L));
    c=mix(tea,c,smoothstep(1.-aa/tr,1.+aa/tr,rq));
@@ -485,6 +497,8 @@ addEventListener("pointermove", e => {
     prev = [x, y, t];
   } else prev = null;
 }, { passive: true });
+// Stirring with the button held down must not select the words beside the cup
+document.addEventListener("selectstart", e => { if (prev) e.preventDefault(); });
 addEventListener("click", e => {
   if (e.target.closest("a,button,input,label,header,.menu,footer") || scrollY > menuTop - vh * .4) return;
   const [x, y] = spot(e); if (Math.hypot(x, y) > .97) return;
