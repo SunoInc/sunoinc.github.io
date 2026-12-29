@@ -9,14 +9,13 @@ let vw = innerWidth, vh = innerHeight, here = "door", busy = false;
 const say = (ja, e) => { said.textContent = en ? e : ja; };
 
 /* ---------- wooden tags, made from the rooms on the page ---------- */
-const numbers = en ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] : ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 const tags = $("#tags"), series = rooms.filter(r => r.dataset.tag), blanks = Math.max(1, 5 - series.length - 1);
 const tag = (href, text, name, kind) => {
   const a = document.createElement("a"), s = document.createElement("span"); a.href = href; a.setAttribute("aria-label", name); a.className = kind; s.textContent = text; if (text.length < 3 && kind) s.className = "q"; a.append(s); tags.append(a); return a;
 };
 series.forEach(r => tag("#" + r.id, r.dataset.tag, r.dataset.tag, ""));
 tag("#next", "？", en ? "The next room" : "つぎの部屋", "soon");
-for (let i = 0; i < blanks; i++) tag("#next", numbers[series.length + 1 + i], (en ? "Room " : "部屋 ") + numbers[series.length + 1 + i], "blank")
+for (let i = 0; i < blanks; i++) tag("#next", "？", en ? "A room to come" : "これからの部屋", "blank")
   .addEventListener("click", e => { if (here !== "next") return; e.preventDefault(); const a = e.currentTarget; a.classList.remove("no"); void a.offsetWidth; a.classList.add("no"); });
 
 /* ---------- moving between rooms ---------- */
@@ -24,7 +23,7 @@ const show = id => {
   here = id; rooms.forEach(r => r.classList.toggle("on", r.id === id));
   document.body.style.setProperty("--ink", id === "himeji" ? "#0D2A40" : id === "next" ? "#2A1410" : "#24110A");
   $$("a", tags).forEach(a => { const on = a.hash === "#" + id && !a.classList.contains("blank"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  document.body.classList.toggle("at-himeji", id === "himeji"); header(); if (id === "door") reset(); if (id !== "himeji") petals = herons = []; if (id !== "himeji") $(".fact").classList.remove("on"); if (id === "next") fit(); start();
+  document.body.classList.toggle("at-himeji", id === "himeji"); header(); if (id === "door") reset(); if (id !== "himeji") petals = herons = []; if (id === "next") fit(); start();
 };
 const header = () => { document.body.style.setProperty("--ink", here === "himeji" ? "#0D2A40" : here === "door" && door.classList.contains("dark") ? "#FFF6E0" : "#24110A"); };
 const wipe = $(".wipe");
@@ -103,7 +102,6 @@ function drawAir(t, dt) {
     sky.fillStyle = "#24110A"; sky.beginPath(); sky.moveTo(z * 1.25, -z * .22); sky.lineTo(z * 1.72, -z * .08); sky.lineTo(z * 1.24, -z * .12); sky.fill(); sky.restore();
   }
 }
-$("#fact").addEventListener("click", () => { $(".fact").classList.add("on"); flock(); start(); });
 $(".art").addEventListener("click", () => { flock(); start(); });
 
 /* ---------- the paper screen, and the stagehands behind it ---------- */
