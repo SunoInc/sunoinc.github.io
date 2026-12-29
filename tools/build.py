@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""トップページを書き出す: python3 tools/build.py
+
+文章は tools/index.src.html にある(日本語が本文、英語は data-en)。
+・ドメインを付けたら BASE を書き換える
+・アプリの配信が始まったら APP_ID に番号を入れる
+書き換えたら、もう一度このスクリプトを動かす。
+"""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+BASE = "https://sunosuno.jp"
+APP_ID = {"fish": "", "himeji": ""}  # Fish 6852492329 / 姫路 6853162241
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = (ROOT / "tools/index.src.html").read_text()
+HEAD = {
+    "ja": ("sunosuno | ひと息つける、小さなアプリ", "お茶を一杯飲むあいだに、ぜんぶ触れる。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
+    "en": ("sunosuno | Little apps for a tea break", "Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
+}
+
+SHOTS = {
+    "fish": [("記号の魚が泳ぐ水槽", "The aquarium, with fish drawn in symbols"), ("泳ぐ生き物を選ぶ画面", "Choosing which creatures swim"), ("魚の進化先が見える画面", "A fish and what it evolves into")],
+    "himeji": [("姫路の題字と桜のお城", "The title sign and the castle in cherry blossom"), ("城下町の通り", "A street in the castle town"), ("からくり屋敷の部屋", "A room in the clockwork house")],
+    "clarify": [("新しい記録を選ぶ画面", "Starting a new entry"), ("質問や不安を燃やすプロジェクト", "Prompts, and burning a worry"), ("これまでの記録の一覧", "The timeline of past entries")],
+    "kartee": [("通院の記録が並ぶホーム画面", "Home, with clinic visits"), ("お薬リスト", "The medicine list"), ("通院と服薬のカレンダー", "The calendar of visits and doses")],
+    "peppa": [("ゲームを探す画面", "Browsing games"), ("検索の画面", "Search"), ("あとで整理する画面", "The Later list")],
+}
+VERSION = hashlib.sha1((ROOT / "home/app.js").read_bytes() + (ROOT / "home/style.css").read_bytes()).hexdigest()[:8]
+
+
+def shots(app, en):
+    out = []
+    for i, alt in enumerate(SHOTS[app], 1):
+        name = f"{app}-{i}-en" if en and (ROOT / f"home/shots/{app}-{i}-en.webp").exists() else f"{app}-{i}"
+        out.append(f'<img src="/home/shots/{name}.webp" alt="{alt[en]}" width="480" height="816" loading="lazy">')
+    return f'<div class="shots">{"".join(out)}</div>'
+
+
+def page(lang):
+    en = lang == "en"
+    title, desc = HEAD[lang]
+    url = f"{BASE}/en/" if en else f"{BASE}/"
+    store = "https://apps.apple.com/app/" if en else "https://apps.apple.com/jp/app/"
+    s = SRC
+    if en:
+        s = s.replace('<html lang="ja">', '<html lang="en">')
+        s = re.sub(r'<(\w+)([^<>]*?) data-en="([^"]*)"([^<>]*)>.*?</\1>', r"<\1\2\4>\3</\1>", s, flags=re.S)
+        s = re.sub(r'placeholder="[^"]*" data-en-ph="([^"]*)"', r'placeholder="\1"', s)
+        s = s.replace(">動きを止める<", ">Pause motion<")
+    else:
+        s = re.sub(r' data-en(-ph)?="[^"]*"', "", s)
+    head = f"""<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="ja" href="{BASE}/">
+<link rel="alternate" hreflang="en" href="{BASE}/en/">
+<link rel="alternate" hreflang="x-default" href="{BASE}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sunosuno">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/home/og-{lang}.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/home/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/home/touch.png">
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "sunosuno", "url": BASE + "/", "logo": BASE + "/home/touch.png", "description": desc}, ensure_ascii=False)}</script>"""
+    out = {
+        "head": head,
+        "v": VERSION,
+        **{f"shots:{app}": shots(app, en) for app in SHOTS},
+        "lang": '<a id="lang" href="/" lang="ja" hreflang="ja">日本語</a>' if en else '<a id="lang" href="/en/" lang="en" hreflang="en">English</a>',
+        "store": store,
+        "fish": "/sunosuno/fish/" + ("en/" if en else ""),
+        "himeji": "/sunosuno/himeji/" + ("en/" if en else ""),
+    }
+    soon = "<span>Coming soon</span>" if en else "<span>近日公開</span>"
+    sale = {"fish": ("無料・広告なし", "Free, no ads"), "himeji": ("無料で最後まで遊べます", "Free to the very end")}
+    for app, number in APP_ID.items():
+        link = f"{store}id{number}"
+        out[f"state:{app}"] = f"<span>{sale[app][en]}</span>" if number else soon
+        out[f"link:{app}"] = f'<a href="{link}">App Store</a>' if number else ""
+        out[f"menu:{app}"] = f'<a class="btn" href="{link}">App Store</a>' if number else soon
+    s = re.sub(r"\{\{([\w:]+)\}\}", lambda m: out[m[1]], s)
+    assert "{{" not in s and "data-en" not in s
+    return s
+
+
+(ROOT / "en").mkdir(exist_ok=True)
+(ROOT / "index.html").write_text(page("ja"))
+(ROOT / "en/index.html").write_text(page("en"))
+paths = ["/", "/en/", "/kartee/", "/kartee-help/", "/privacy-policy.html"]
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths) + "</urlset>\n")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+print("index.html, en/index.html を書き出しました:", BASE)

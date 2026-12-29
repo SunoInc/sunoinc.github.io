@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sunosuno | Little apps for a tea break</title>
+<meta name="description" content="Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log.">
+<link rel="canonical" href="https://sunosuno.jp/en/">
+<link rel="alternate" hreflang="ja" href="https://sunosuno.jp/">
+<link rel="alternate" hreflang="en" href="https://sunosuno.jp/en/">
+<link rel="alternate" hreflang="x-default" href="https://sunosuno.jp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sunosuno">
+<meta property="og:title" content="sunosuno | Little apps for a tea break">
+<meta property="og:description" content="Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log.">
+<meta property="og:url" content="https://sunosuno.jp/en/">
+<meta property="og:image" content="https://sunosuno.jp/home/og-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/home/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/home/touch.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "sunosuno", "url": "https://sunosuno.jp/", "logo": "https://sunosuno.jp/home/touch.png", "description": "Try all of our apps in the time it takes to finish one cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="/home/style.css?644d58eb">
+</head>
+<body>
+<a class="skip" href="#menu">Skip to the list of apps</a>
+<canvas id="cup" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#top" aria-label="sunosuno">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15h20c0 9-3 14-10 14S6 24 6 15z" fill="currentColor"/><path d="M19 3c-5-1-7 3-3 4s2 5-3 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    sunosuno
+  </a>
+  <nav>
+    <a class="wide" href="#fish">Play</a>
+    <a class="wide" href="#clarify">Care</a>
+    <a href="#menu">Menu</a>
+    <a id="lang" href="/" lang="ja" hreflang="ja">日本語</a>
+  </nav>
+</header>
+
+<main>
+<section class="scene" id="top"><div class="txt">
+  <h1>Little apps<br>for a tea break.</h1>
+  <p>In the time it takes to finish one cup, you can try all five of our apps. Go ahead, stir the tea.</p>
+  <div class="do"><a class="btn" href="#fish">Take a sip</a><button class="link" id="brew" type="button">Change the tea</button></div>
+  <p class="say" id="served" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="fish"><div class="txt">
+  <p class="app"><img src="/home/fish.webp" alt="" width="44" height="44"><span><b>Fish</b><span>Coming soon</span></span></p>
+  <h2>A tiny aquarium<br>made of symbols.</h2>
+  <p>Feed your creatures and raise them a little every day. Tap the water to drop some food.</p>
+  <div class="do"><button class="btn" type="button" data-act="1">Drop some food</button><a href="/sunosuno/fish/en/">About Fish</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="himeji"><div class="txt">
+  <p class="app"><img src="/home/himeji.webp" alt="" width="44" height="44"><span><b>Escape Game: Himeji</b><span>Coming soon</span></span></p>
+  <h2>The gate closed<br>behind you.</h2>
+  <p>Solve clockwork puzzles and escape a castle town in cherry blossom season. A key has sunk in this cup. Stir the petals aside to find it.</p>
+  <div class="do"><button class="btn" type="button" data-act="2">Blow the petals</button><a href="/sunosuno/himeji/en/">About the game</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="clarify"><div class="txt">
+  <p class="app"><img src="/home/clarify.webp" alt="" width="44" height="44"><span><b>Clarify</b><span>Free, Japan App Store only</span></span></p>
+  <h2>Write it down.<br>Burn it away.</h2>
+  <p>A journal where you write out what’s on your mind and a dragon burns it for you. Try it with something small.</p>
+  <form class="burn" id="burn"><label for="worry">What’s on your mind?</label><div><input id="worry" type="text" maxlength="40" autocomplete="off" placeholder="Will tomorrow’s talk go well?"><button class="btn" type="submit">Burn it</button></div><small>Your words stay on this page. Nothing is sent or saved.</small></form>
+  <div class="do"><a href="https://apps.apple.com/jp/app/id6753651716">App Store</a><a href="/clarify.journal/">About Clarify</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="kartee"><div class="txt">
+  <p class="app"><img src="/home/kartee.webp" alt="" width="44" height="44"><span><b>Kartee</b><span>Free, no ads, Japan App Store only</span></span></p>
+  <h2>Medicine time,<br>a little happier.</h2>
+  <p>Track medicines, clinic visits and vitals, with reminders. Tap a floating capsule to log it.</p>
+  <div class="do"><button class="btn" type="button" data-act="4">Log a dose</button><a href="https://apps.apple.com/jp/app/id6747006809">App Store</a><a href="/kartee/">About Kartee</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="peppa"><div class="txt">
+  <p class="app"><img src="/home/peppa.webp" alt="" width="44" height="44"><span><b>Peppa</b><span>Free on the App Store</span></span></p>
+  <h2>Every game you<br>want to play.</h2>
+  <p>Spot a game in a video or a post, share it to Peppa, and sort it out later. Drop one in and see.</p>
+  <div class="do"><button class="btn" type="button" data-act="5">Drop in a game</button><a href="https://apps.apple.com/app/id6804417373">App Store</a><a href="/peppa.games/">About Peppa</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene last" id="end"><div class="txt">
+  <h2>Thank you<br>for the tea.</h2>
+  <p id="tally">Was there a cup you liked?</p>
+  <div class="do"><a class="btn" href="#menu">See the menu</a><a href="#top">Another cup</a></div>
+</div></section>
+
+<section class="menu" id="menu">
+  <h2>Menu</h2>
+  <div class="mood"><h3>How are you feeling?</h3><ul>
+    <li><a href="#fish">I want to zone out</a></li>
+    <li><a href="#himeji">I want a good puzzle</a></li>
+    <li><a href="#clarify">Something’s bugging me</a></li>
+    <li><a href="#kartee">I keep missing my meds</a></li>
+    <li><a href="#peppa">Too many games to play</a></li>
+  </ul></div>
+  <div class="group"><h3>Play</h3><ul>
+    <li class="fish"><div class="about"><img class="icon" src="/home/fish.webp" alt="" width="96" height="96"><h4>Fish</h4><p>A little aquarium made of symbols. Feed your fish and watch them evolve. No ads.</p><p class="to"><span>Coming soon</span><a href="/sunosuno/fish/en/" aria-label="Fish">Details</a></p></div><div class="shots"><img src="/home/shots/fish-1.webp" alt="The aquarium, with fish drawn in symbols" width="480" height="816" loading="lazy"><img src="/home/shots/fish-2.webp" alt="Choosing which creatures swim" width="480" height="816" loading="lazy"><img src="/home/shots/fish-3.webp" alt="A fish and what it evolves into" width="480" height="816" loading="lazy"></div></li>
+    <li class="himeji"><div class="about"><img class="icon" src="/home/himeji.webp" alt="" width="96" height="96"><h4>Escape Game: Himeji</h4><p>Ten clockwork puzzles in a castle town. Free to the very end.</p><p class="to"><span>Coming soon</span><a href="/sunosuno/himeji/en/" aria-label="Escape Game: Himeji">Details</a></p></div><div class="shots"><img src="/home/shots/himeji-1-en.webp" alt="The title sign and the castle in cherry blossom" width="480" height="816" loading="lazy"><img src="/home/shots/himeji-2.webp" alt="A street in the castle town" width="480" height="816" loading="lazy"><img src="/home/shots/himeji-3.webp" alt="A room in the clockwork house" width="480" height="816" loading="lazy"></div></li>
+  </ul></div>
+  <div class="group"><h3>Care</h3><ul>
+    <li class="clarify"><div class="about"><img class="icon" src="/home/clarify.webp" alt="" width="96" height="96"><h4>Clarify</h4><p>A journal that burns your worries, with prompts when you’re stuck. Japan App Store only.</p><p class="to"><a class="btn" href="https://apps.apple.com/jp/app/id6753651716">App Store</a><a href="/clarify.journal/" aria-label="Clarify">Details</a></p></div><div class="shots"><img src="/home/shots/clarify-1.webp" alt="Starting a new entry" width="480" height="816" loading="lazy"><img src="/home/shots/clarify-2.webp" alt="Prompts, and burning a worry" width="480" height="816" loading="lazy"><img src="/home/shots/clarify-3.webp" alt="The timeline of past entries" width="480" height="816" loading="lazy"></div></li>
+    <li class="kartee"><div class="about"><img class="icon" src="/home/kartee.webp" alt="" width="96" height="96"><h4>Kartee</h4><p>Medicines, clinic visits and vitals in one place. In Japanese, Japan App Store only.</p><p class="to"><a class="btn" href="https://apps.apple.com/jp/app/id6747006809">App Store</a><a href="/kartee/" aria-label="Kartee">Details</a></p></div><div class="shots"><img src="/home/shots/kartee-1.webp" alt="Home, with clinic visits" width="480" height="816" loading="lazy"><img src="/home/shots/kartee-2.webp" alt="The medicine list" width="480" height="816" loading="lazy"><img src="/home/shots/kartee-3.webp" alt="The calendar of visits and doses" width="480" height="816" loading="lazy"></div></li>
+    <li class="peppa"><div class="about"><img class="icon" src="/home/peppa.webp" alt="" width="96" height="96"><h4>Peppa</h4><p>Log and share the games you want to play.</p><p class="to"><a class="btn" href="https://apps.apple.com/app/id6804417373">App Store</a><a href="/peppa.games/" aria-label="Peppa">Details</a></p></div><div class="shots"><img src="/home/shots/peppa-1.webp" alt="Browsing games" width="480" height="816" loading="lazy"><img src="/home/shots/peppa-2.webp" alt="Search" width="480" height="816" loading="lazy"><img src="/home/shots/peppa-3.webp" alt="The Later list" width="480" height="816" loading="lazy"></div></li>
+  </ul></div>
+  <div class="group next"><h3>Next cup</h3><p>We’re brewing the next app now. It will join the menu once it has a name.</p></div>
+</section>
+</main>
+
+<footer>
+  <p class="big">sunosuno</p>
+  <p>A small studio making apps for a tea break.</p>
+  <ul>
+    <li><a href="https://www.linkedin.com/in/shota-sunohara/">Contact (LinkedIn)</a></li>
+    <li><a href="/sunosuno/fish/privacy.html">Fish privacy</a></li>
+    <li><a href="/sunosuno/himeji/privacy.html">Himeji privacy</a></li>
+    <li><a href="/clarify.journal/privacy.html">Clarify privacy</a></li>
+    <li><a href="/privacy-policy.html">Kartee privacy</a></li>
+    <li><a href="/peppa.games/privacy">Peppa privacy</a></li>
+  </ul>
+  <small>© 2026 sunosuno</small>
+</footer>
+<button id="pause" type="button" aria-pressed="false">Pause motion</button>
+<script src="/home/app.js?644d58eb"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{{head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="/home/style.css?{{v}}">
+</head>
+<body>
+<a class="skip" href="#menu" data-en="Skip to the list of apps">アプリの一覧へ移動</a>
+<canvas id="cup" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#top" aria-label="sunosuno">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15h20c0 9-3 14-10 14S6 24 6 15z" fill="currentColor"/><path d="M19 3c-5-1-7 3-3 4s2 5-3 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    sunosuno
+  </a>
+  <nav>
+    <a class="wide" href="#fish" data-en="Play">あそぶ</a>
+    <a class="wide" href="#clarify" data-en="Care">ととのえる</a>
+    <a href="#menu" data-en="Menu">お品書き</a>
+    {{lang}}
+  </nav>
+</header>
+
+<main>
+<section class="scene" id="top"><div class="txt">
+  <h1 data-en="Little apps<br>for a tea break.">ひと息つける、<br>小さなアプリ。</h1>
+  <p data-en="In the time it takes to finish one cup, you can try all five of our apps. Go ahead, stir the tea.">お茶を一杯飲むあいだに、5つのアプリをぜんぶ触れます。まずは、お茶をかきまぜてみてください。</p>
+  <div class="do"><a class="btn" href="#fish" data-en="Take a sip">飲みはじめる</a><button class="link" id="brew" type="button" data-en="Change the tea">お茶を替える</button></div>
+  <p class="say" id="served" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="fish"><div class="txt">
+  <p class="app"><img src="/home/fish.webp" alt="" width="44" height="44"><span><b>Fish</b>{{state:fish}}</span></p>
+  <h2 data-en="A tiny aquarium<br>made of symbols.">記号でできた、<br>小さな水槽。</h2>
+  <p data-en="Feed your creatures and raise them a little every day. Tap the water to drop some food.">エサをやって、毎日少しずつ育てます。水面をタップすると、エサが落ちます。</p>
+  <div class="do"><button class="btn" type="button" data-act="1" data-en="Drop some food">エサをあげる</button>{{link:fish}}<a href="{{fish}}" data-en="About Fish">Fishを見る</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="himeji"><div class="txt">
+  <p class="app"><img src="/home/himeji.webp" alt="" width="44" height="44"><span><b data-en="Escape Game: Himeji">脱出ゲーム からくり屋敷 姫路</b>{{state:himeji}}</span></p>
+  <h2 data-en="The gate closed<br>behind you.">背後で、<br>門が閉まった。</h2>
+  <p data-en="Solve clockwork puzzles and escape a castle town in cherry blossom season. A key has sunk in this cup. Stir the petals aside to find it.">桜の城下町で、からくりの謎を解いて脱出します。この湯のみにも、鍵がひとつ沈んでいます。花びらをよけて探してください。</p>
+  <div class="do"><button class="btn" type="button" data-act="2" data-en="Blow the petals">花びらを吹く</button>{{link:himeji}}<a href="{{himeji}}" data-en="About the game">姫路を見る</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="clarify"><div class="txt">
+  <p class="app"><img src="/home/clarify.webp" alt="" width="44" height="44"><span><b>Clarify</b><span data-en="Free, Japan App Store only">公開中・無料</span></span></p>
+  <h2 data-en="Write it down.<br>Burn it away.">モヤモヤは、<br>書いて燃やす。</h2>
+  <p data-en="A journal where you write out what’s on your mind and a dragon burns it for you. Try it with something small.">心の中を好きなだけ書き出すと、ドラゴンが燃やしてくれるジャーナルです。ひとつ、燃やしてみませんか。</p>
+  <form class="burn" id="burn"><label for="worry" data-en="What’s on your mind?">いま、気になっていること</label><div><input id="worry" type="text" maxlength="40" autocomplete="off" placeholder="明日の発表、うまくいくかな" data-en-ph="Will tomorrow’s talk go well?"><button class="btn" type="submit" data-en="Burn it">燃やす</button></div><small data-en="Your words stay on this page. Nothing is sent or saved.">入力した文字は、送信も保存もされません。</small></form>
+  <div class="do"><a href="https://apps.apple.com/jp/app/id6753651716">App Store</a><a href="/clarify.journal/" data-en="About Clarify">Clarifyを見る</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="kartee"><div class="txt">
+  <p class="app"><img src="/home/kartee.webp" alt="" width="44" height="44"><span><b>Kartee</b><span data-en="Free, no ads, Japan App Store only">公開中・無料・広告なし</span></span></p>
+  <h2 data-en="Medicine time,<br>a little happier.">お薬の時間を、<br>ちょっとハッピーに。</h2>
+  <p data-en="Track medicines, clinic visits and vitals, with reminders. Tap a floating capsule to log it.">服薬と通院の記録、お知らせ、体温や血圧のグラフまで。浮いているお薬をタップすると、記録できます。</p>
+  <div class="do"><button class="btn" type="button" data-act="4" data-en="Log a dose">お薬を記録する</button><a href="https://apps.apple.com/jp/app/id6747006809">App Store</a><a href="/kartee/" data-en="About Kartee">Karteeを見る</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene" id="peppa"><div class="txt">
+  <p class="app"><img src="/home/peppa.webp" alt="" width="44" height="44"><span><b>Peppa</b><span data-en="Free on the App Store">公開中・無料・英語のアプリ</span></span></p>
+  <h2 data-en="Every game you<br>want to play.">遊びたいゲーム、<br>ぜんぶ覚えておく。</h2>
+  <p data-en="Spot a game in a video or a post, share it to Peppa, and sort it out later. Drop one in and see.">動画や投稿で見つけたゲームを、共有ボタンでPeppaへ。整理はあとでゆっくり。ひとつ、入れてみてください。</p>
+  <div class="do"><button class="btn" type="button" data-act="5" data-en="Drop in a game">ゲームを入れる</button><a href="{{store}}id6804417373">App Store</a><a href="/peppa.games/" data-en="About Peppa">Peppaを見る</a></div>
+  <p class="say" aria-live="polite"></p>
+</div></section>
+
+<section class="scene last" id="end"><div class="txt">
+  <h2 data-en="Thank you<br>for the tea.">ごちそうさま<br>でした。</h2>
+  <p id="tally" data-en="Was there a cup you liked?">気になる一杯は、ありましたか。</p>
+  <div class="do"><a class="btn" href="#menu" data-en="See the menu">お品書きを見る</a><a href="#top" data-en="Another cup">おかわりする</a></div>
+</div></section>
+
+<section class="menu" id="menu">
+  <h2 data-en="Menu">お品書き</h2>
+  <div class="mood"><h3 data-en="How are you feeling?">いまの気分は？</h3><ul>
+    <li><a href="#fish" data-en="I want to zone out">ぼんやりしたい</a></li>
+    <li><a href="#himeji" data-en="I want a good puzzle">謎を解きたい</a></li>
+    <li><a href="#clarify" data-en="Something’s bugging me">モヤモヤする</a></li>
+    <li><a href="#kartee" data-en="I keep missing my meds">お薬を忘れそう</a></li>
+    <li><a href="#peppa" data-en="Too many games to play">遊びたいゲームが多すぎる</a></li>
+  </ul></div>
+  <div class="group"><h3 data-en="Play">あそぶ</h3><ul>
+    <li class="fish"><div class="about"><img class="icon" src="/home/fish.webp" alt="" width="96" height="96"><h4>Fish</h4><p data-en="A little aquarium made of symbols. Feed your fish and watch them evolve. No ads.">記号でできた、小さな水槽。エサをやると育って、別の姿に進化します。広告はありません。</p><p class="to">{{menu:fish}}<a href="{{fish}}" data-en="Details" aria-label="Fish">くわしく</a></p></div>{{shots:fish}}</li>
+    <li class="himeji"><div class="about"><img class="icon" src="/home/himeji.webp" alt="" width="96" height="96"><h4 data-en="Escape Game: Himeji">脱出ゲーム からくり屋敷 姫路</h4><p data-en="Ten clockwork puzzles in a castle town. Free to the very end.">城下町にひそむ、10のからくり。無料で最後まで遊べます。</p><p class="to">{{menu:himeji}}<a href="{{himeji}}" data-en="Details" aria-label="Escape Game: Himeji">くわしく</a></p></div>{{shots:himeji}}</li>
+  </ul></div>
+  <div class="group"><h3 data-en="Care">ととのえる</h3><ul>
+    <li class="clarify"><div class="about"><img class="icon" src="/home/clarify.webp" alt="" width="96" height="96"><h4>Clarify</h4><p data-en="A journal that burns your worries, with prompts when you’re stuck. Japan App Store only.">不安を燃やす、ジャーナル・日記。質問に答えるだけでも書けます。</p><p class="to"><a class="btn" href="https://apps.apple.com/jp/app/id6753651716">App Store</a><a href="/clarify.journal/" data-en="Details" aria-label="Clarify">くわしく</a></p></div>{{shots:clarify}}</li>
+    <li class="kartee"><div class="about"><img class="icon" src="/home/kartee.webp" alt="" width="96" height="96"><h4>Kartee</h4><p data-en="Medicines, clinic visits and vitals in one place. In Japanese, Japan App Store only.">お薬と通院、からだの記録をひとつに。</p><p class="to"><a class="btn" href="https://apps.apple.com/jp/app/id6747006809">App Store</a><a href="/kartee/" data-en="Details" aria-label="Kartee">くわしく</a></p></div>{{shots:kartee}}</li>
+    <li class="peppa"><div class="about"><img class="icon" src="/home/peppa.webp" alt="" width="96" height="96"><h4>Peppa</h4><p data-en="Log and share the games you want to play.">遊びたいゲームの記録と共有。アプリは英語です。</p><p class="to"><a class="btn" href="{{store}}id6804417373">App Store</a><a href="/peppa.games/" data-en="Details" aria-label="Peppa">くわしく</a></p></div>{{shots:peppa}}</li>
+  </ul></div>
+  <div class="group next"><h3 data-en="Next cup">つぎの一杯</h3><p data-en="We’re brewing the next app now. It will join the menu once it has a name.">いま、次のアプリを淹れています。名前が決まったら、ここに並びます。</p></div>
+</section>
+</main>
+
+<footer>
+  <p class="big">sunosuno</p>
+  <p data-en="A small studio making apps for a tea break.">ひと息つけるアプリをつくる、小さなスタジオです。</p>
+  <ul>
+    <li><a href="https://www.linkedin.com/in/shota-sunohara/" data-en="Contact (LinkedIn)">お問い合わせ(LinkedIn)</a></li>
+    <li><a href="/sunosuno/fish/privacy.html" data-en="Fish privacy">Fishのプライバシー</a></li>
+    <li><a href="/sunosuno/himeji/privacy.html" data-en="Himeji privacy">姫路のプライバシー</a></li>
+    <li><a href="/clarify.journal/privacy.html" data-en="Clarify privacy">Clarifyのプライバシー</a></li>
+    <li><a href="/privacy-policy.html" data-en="Kartee privacy">Karteeのプライバシー</a></li>
+    <li><a href="/peppa.games/privacy" data-en="Peppa privacy">Peppaのプライバシー</a></li>
+  </ul>
+  <small>© 2026 sunosuno</small>
+</footer>
+<button id="pause" type="button" aria-pressed="false">動きを止める</button>
+<script src="/home/app.js?{{v}}"></script>
+</body>
+</html>
