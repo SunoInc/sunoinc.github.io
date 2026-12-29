@@ -11,7 +11,7 @@ const say = (i, ja, e) => { if (says[i]) says[i].textContent = en ? e : ja; };
 const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 const picture = src => { const i = new Image(); i.onload = () => wake(2); i.src = src; return i; };
 
-// What the visitor has done so far; the bottom of the cup shows it at the end
+// What the visitor has done so far; the last scene counts it up
 const did = new Set(), taste = n => { if (!did.has(n)) { did.add(n); tally(); } };
 
 /* ---------- ripples on the tea ---------- */
@@ -312,14 +312,26 @@ const peppaScene = (() => {
 
 const endScene = (() => {
   const blue = "#24458F", gold = "#C8922B";
-  // One small painting per cup, drawn around 0,0 at about 90px wide
-  const marks = [
-    c => { c.beginPath(); c.ellipse(-6, 0, 28, 16, 0, 0, TAU); c.moveTo(20, 0); c.lineTo(42, -15); c.lineTo(42, 15); c.closePath(); c.stroke(); c.beginPath(); c.arc(-20, -4, 3, 0, TAU); c.fill(); },
-    c => { c.beginPath(); c.arc(-24, 0, 15, 0, TAU); c.moveTo(-9, 0); c.lineTo(38, 0); c.moveTo(24, 0); c.lineTo(24, 14); c.moveTo(37, 0); c.lineTo(37, 17); c.stroke(); },
-    c => { c.beginPath(); c.moveTo(4, -40); c.bezierCurveTo(8, -18, 28, -8, 26, 12); c.bezierCurveTo(24, 34, -24, 34, -26, 12); c.bezierCurveTo(-27, 0, -14, -8, -12, -18); c.bezierCurveTo(-6, -14, 2, -22, 4, -40); c.stroke(); },
-    c => { c.save(); c.rotate(-.6); c.beginPath(); c.roundRect(-38, -16, 76, 32, 16); c.moveTo(0, -16); c.lineTo(0, 16); c.stroke(); c.restore(); },
-    c => { c.beginPath(); c.roundRect(-24, -31, 48, 62, 9); c.stroke(); c.beginPath(); c.moveTo(-8, -13); c.lineTo(13, 0); c.lineTo(-8, 13); c.closePath(); c.fill(); }
-  ];
+  // One brushstroke around the name, clockwise from the foot of the cup, running dry at the end
+  const ring = document.createElement("canvas"); ring.width = ring.height = S;
+  {
+    const c = ring.getContext("2d"), from = Math.PI * .56, turn = TAU * .985, hairs = 15; let seed = 7;
+    const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    c.strokeStyle = blue; c.lineCap = "round"; c.lineWidth = 1.9;
+    for (let j = 0; j < hairs; j++) {
+      const side = j / (hairs - 1) * 2 - 1, start = dice() * .012, stop = 1 - dice() * .07 - Math.abs(side) * .02, ph = dice() * TAU; let lift = 0;
+      c.beginPath();
+      for (let i = 0, pen = false; i <= 720; i++) {
+        const u = i / 720, a = from + u * turn, dry = clamp((u - .62) / .38);
+        if (lift > 0) lift--; else if (dice() < dry * dry * .05) lift = 4 + dice() * 26 * dry;
+        if (u < start || u > stop || lift > 0) { pen = false; continue; }
+        const half = (8.5 - 3 * Math.sin(u * Math.PI) + 1.2 * Math.sin(u * 17)) * smooth(u / .012 + .45) * (1 - .3 * dry);
+        const r = S * .37 * (1 + .012 * Math.sin(a * 2 + .6) - .018 * u) + side * half + Math.sin(u * 60 + ph) * .5;
+        c[pen ? "lineTo" : "moveTo"](C + Math.cos(a) * r, C + Math.sin(a) * r); pen = true;
+      }
+      c.stroke();
+    }
+  }
   // Kintsugi: cracks mended with gold, for a visitor who tried every cup
   const cracks = [[[-.99, -.2], [-.8, -.12], [-.72, -.2], [-.5, -.1]], [[.35, -.95], [.3, -.78], [.4, -.68], [.33, -.52]], [[.96, .35], [.8, .3], [.72, .4], [.5, .34]], [[-.3, .97], [-.24, .8], [-.33, .7], [-.22, .5]]];
   let mended = -1;
@@ -334,13 +346,7 @@ const endScene = (() => {
         for (const [w, f] of [[13, "#9A6A16"], [9, gold], [3, "#F6DB8C"]]) { c.lineWidth = w; c.strokeStyle = f; for (const l of cracks) { c.beginPath(); l.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](C + x * C, C + y * C)); c.stroke(); } }
         c.restore();
       }
-      const R = S * .37; c.strokeStyle = blue;
-      for (let i = 0; i < 100; i++) {
-        const a = i / 100 * TAU, near = Math.min(...marks.map((_, m) => Math.abs(Math.atan2(Math.sin(a - (m / 5 * TAU - Math.PI / 2)), Math.cos(a - (m / 5 * TAU - Math.PI / 2))))));
-        if (near < .24) continue; c.globalAlpha = .5 + .4 * Math.sin(i * .31) ** 2; c.lineWidth = 7 + 4 * Math.sin(i * .5); c.beginPath(); c.arc(C, C, R, a, a + .07); c.stroke();
-      }
-      marks.forEach((m, i) => { const a = i / 5 * TAU - Math.PI / 2, on = did.has(i + 1); c.save(); c.translate(C + Math.cos(a) * R, C + Math.sin(a) * R); c.globalAlpha = on ? .95 : .2; c.strokeStyle = c.fillStyle = blue; c.lineWidth = on ? 8 : 5; m(c); c.restore(); });
-      c.globalAlpha = .92; c.fillStyle = c.strokeStyle = blue; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `900 78px ${FONT}`; c.fillText("sunosuno", C, C + 82);
+      c.globalAlpha = .92; c.drawImage(ring, 0, 0); c.fillStyle = c.strokeStyle = blue; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `900 78px ${FONT}`; c.fillText("sunosuno", C, C + 82);
       c.lineWidth = 12; c.beginPath(); c.moveTo(C - 56, C - 46); c.lineTo(C + 56, C - 46); c.bezierCurveTo(C + 56, C, C + 34, C + 14, C, C + 14); c.bezierCurveTo(C - 34, C + 14, C - 56, C, C - 56, C - 46); c.stroke();
       c.lineWidth = 9; c.beginPath(); c.moveTo(C + 18, C - 124); c.bezierCurveTo(C - 17, C - 132, C - 24, C - 100, C, C - 95); c.bezierCurveTo(C + 24, C - 90, C + 14, C - 62, C - 18, C - 70); c.stroke(); c.globalAlpha = 1;
     }
