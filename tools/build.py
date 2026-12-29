@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """トップページを書き出す: python3 tools/build.py
 
-文章は tools/index.src.html にある(日本語が本文、英語は data-en)。
+文章は tools/index.src.html(トップ)と tools/trivia.src.html(脱出ゲームシリーズ)にある。
+日本語が本文、英語は data-en。
 ・ドメインを付けたら BASE を書き換える
 ・アプリの配信が始まったら APP_ID に番号を入れる
 書き換えたら、もう一度このスクリプトを動かす。
@@ -15,11 +16,14 @@ BASE = "https://sunoinc.github.io"
 APP_ID = {"fish": "", "himeji": ""}  # Fish 6852492329 / 姫路 6853162241
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (ROOT / "tools/index.src.html").read_text()
-HEAD = {
+SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
+HEAD = {"": {
     "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
     "en": ("sunosuno | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
-}
+}, "trivia/": {
+    "ja": ("脱出ゲームシリーズ | sunosuno", "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。"),
+    "en": ("Escape game series | sunosuno", "Can you get out of this room? Open the lock and step into the next one. The escape game series by sunosuno."),
+}}
 
 SHOTS = {
     "fish": [("記号の魚が泳ぐ水槽", "The aquarium, with fish drawn in symbols"), ("泳ぐ生き物を選ぶ画面", "Choosing which creatures swim"), ("魚の進化先が見える画面", "A fish and what it evolves into")],
@@ -28,7 +32,8 @@ SHOTS = {
     "kartee": [("通院の記録が並ぶホーム画面", "Home, with clinic visits"), ("お薬リスト", "The medicine list"), ("通院と服薬のカレンダー", "The calendar of visits and doses")],
     "peppa": [("ゲームを探す画面", "Browsing games"), ("検索の画面", "Search"), ("あとで整理する画面", "The Later list")],
 }
-VERSION = hashlib.sha1((ROOT / "home/app.js").read_bytes() + (ROOT / "home/style.css").read_bytes()).hexdigest()[:8]
+def version(folder):
+    return hashlib.sha1((ROOT / folder / "app.js").read_bytes() + (ROOT / folder / "style.css").read_bytes()).hexdigest()[:8]
 
 
 def shots(app, en):
@@ -39,39 +44,45 @@ def shots(app, en):
     return f'<div class="shots">{"".join(out)}</div>'
 
 
-def page(lang):
+def page(lang, where=""):
     en = lang == "en"
-    title, desc = HEAD[lang]
-    url = f"{BASE}/en/" if en else f"{BASE}/"
+    title, desc = HEAD[where][lang]
+    url = f"{BASE}/en/{where}" if en else f"{BASE}/{where}"
+    og = "trivia/og" if where else "home/og"
     store = "https://apps.apple.com/app/" if en else "https://apps.apple.com/jp/app/"
-    s = SRC
+    s = SRC[where]
     if en:
         s = s.replace('<html lang="ja">', '<html lang="en">')
         s = re.sub(r'<(\w+)([^<>]*?) data-en="([^"]*)"([^<>]*)>.*?</\1>', r"<\1\2\4>\3</\1>", s, flags=re.S)
-        s = re.sub(r'placeholder="[^"]*" data-en-ph="([^"]*)"', r'placeholder="\1"', s)
+        for name, key in (("placeholder", "ph"), ("aria-label", "aria"), ("alt", "alt"), ("data-tag", "tag")):
+            s = re.sub(rf'{name}="[^"]*" data-en-{key}="([^"]*)"', rf'{name}="\1"', s)
     else:
-        s = re.sub(r' data-en(-ph)?="[^"]*"', "", s)
+        s = re.sub(r' data-en(-\w+)?="[^"]*"', "", s)
     head = f"""<title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="ja" href="{BASE}/">
-<link rel="alternate" hreflang="en" href="{BASE}/en/">
-<link rel="alternate" hreflang="x-default" href="{BASE}/">
+<link rel="alternate" hreflang="ja" href="{BASE}/{where}">
+<link rel="alternate" hreflang="en" href="{BASE}/en/{where}">
+<link rel="alternate" hreflang="x-default" href="{BASE}/{where}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sunosuno">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/home/og-{lang}.jpg">
+<meta property="og:image" content="{BASE}/{og}-{lang}.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/home/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/home/touch.png">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "sunosuno", "url": BASE + "/", "logo": BASE + "/home/touch.png", "description": desc}, ensure_ascii=False)}</script>"""
     out = {
         "head": head,
-        "v": VERSION,
+        "v": version("home"),
+        "tv": version("trivia"),
+        "en": "en" if en else "",
+        "home": "/en/" if en else "/",
+        "trivia": "/en/trivia/" if en else "/trivia/",
         **{f"shots:{app}": shots(app, en) for app in SHOTS},
-        "lang": '<a id="lang" href="/" lang="ja" hreflang="ja">日本語</a>' if en else '<a id="lang" href="/en/" lang="en" hreflang="en">English</a>',
+        "lang": '<a id="lang" href="/' + where + '" lang="ja" hreflang="ja">日本語</a>' if en else '<a id="lang" href="/en/' + where + '" lang="en" hreflang="en">English</a>',
         "store": store,
         "fish": "/sunosuno/fish/" + ("en/" if en else ""),
         "himeji": "/sunosuno/himeji/" + ("en/" if en else ""),
@@ -88,10 +99,11 @@ def page(lang):
     return s
 
 
-(ROOT / "en").mkdir(exist_ok=True)
-(ROOT / "index.html").write_text(page("ja"))
-(ROOT / "en/index.html").write_text(page("en"))
-paths = ["/", "/en/", "/kartee/", "/kartee-help/", "/privacy-policy.html"]
+for where in SRC:
+    for folder, lang in (("", "ja"), ("en/", "en")):
+        (ROOT / folder / where).mkdir(parents=True, exist_ok=True)
+        (ROOT / folder / where / "index.html").write_text(page(lang, where))
+paths = ["/", "/en/", "/trivia/", "/en/trivia/", "/kartee/", "/kartee-help/", "/privacy-policy.html"]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths) + "</urlset>\n")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-print("index.html, en/index.html を書き出しました:", BASE)
+print("トップとトリビアを、日本語と英語で書き出しました:", BASE)

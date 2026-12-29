@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>脱出ゲームシリーズ | sunosuno</title>
+<meta name="description" content="この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。">
+<link rel="canonical" href="https://sunoinc.github.io/trivia/">
+<link rel="alternate" hreflang="ja" href="https://sunoinc.github.io/trivia/">
+<link rel="alternate" hreflang="en" href="https://sunoinc.github.io/en/trivia/">
+<link rel="alternate" hreflang="x-default" href="https://sunoinc.github.io/trivia/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sunosuno">
+<meta property="og:title" content="脱出ゲームシリーズ | sunosuno">
+<meta property="og:description" content="この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。">
+<meta property="og:url" content="https://sunoinc.github.io/trivia/">
+<meta property="og:image" content="https://sunoinc.github.io/trivia/og-ja.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/home/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/home/touch.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "sunosuno", "url": "https://sunoinc.github.io/", "logo": "https://sunoinc.github.io/home/touch.png", "description": "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="/home/style.css?27af48a2">
+<link rel="stylesheet" href="/trivia/style.css?2345d5c0">
+<noscript><style>.room{position:relative!important;visibility:visible!important;opacity:1!important}#hint,#tags,.lock{display:none!important}body{overflow:auto!important}</style></noscript>
+</head>
+<body class="trivia">
+<!--
+  部屋を足すとき: <section class="room" id="…" data-tag="…"> を #next の前にひとつ増やす。
+  上の木札は、並んでいる部屋から自動で作られる。
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="s-flower" viewBox="-50 -50 100 100"><g fill="currentColor"><path id="petal" d="M0-5C-13-13-14-31-6-40L0-33L6-40C14-31 13-13 0-5Z"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></g></symbol>
+  <symbol id="s-bird" viewBox="-50 -50 100 100"><path fill="currentColor" fill-rule="evenodd" d="M-44-6-31-13C-28-26-17-31-6-29C8-27 13-14 24-13C32-12 39-17 45-23C46 4 30 29 2 29C-19 29-32 15-32-1ZM-19-15a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM-6 4C4 14 18 12 27 2C24 19 2 25-6 4Z"/></symbol>
+  <symbol id="s-wind" viewBox="-50 -50 100 100"><path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M-40-12H12a12 12 0 1 0-12-12M-40 6H28a13 13 0 1 1-13 13M-26 24H-6a8 8 0 1 1-8 8"/></symbol>
+  <symbol id="s-moon" viewBox="-50 -50 100 100"><path fill="currentColor" d="M10-39A40 40 0 1 0 39 13A33 33 0 0 1 10-39Z"/></symbol>
+</defs></svg>
+
+<header>
+  <a class="logo" href="/" aria-label="sunosuno">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 15h20c0 9-3 14-10 14S6 24 6 15z" fill="currentColor"/><path d="M19 3c-5-1-7 3-3 4s2 5-3 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    sunosuno
+  </a>
+  <nav>
+    <a class="wide" href="/#fish">あそぶ</a>
+    <a class="here" href="#door" aria-current="page">トリビア</a>
+    <a class="wide" href="/#clarify">ととのえる</a>
+    <a href="/#menu">お品書き</a>
+    <a id="lang" href="/en/trivia/" lang="en" hreflang="en">English</a>
+  </nav>
+</header>
+
+<nav id="tags" aria-label="脱出ゲームシリーズ"></nav>
+
+<main>
+<section class="room door on" id="door">
+  <div class="set">
+    <div class="wall"></div>
+    <div class="floor"></div>
+    <div class="behind " aria-hidden="true">
+      <picture><source media="(max-width:759px)" srcset="/trivia/himeji-s.webp"><img src="/trivia/himeji.webp" alt="" width="2400" height="1029"></picture>
+      <div class="leaf l"><b>脱</b><i></i></div><div class="leaf r"><b>出</b><i></i></div>
+    </div>
+    <div class="beam"></div>
+    <div class="secret bird" aria-hidden="true"><svg><use href="#s-bird"/></svg><em>●●</em></div>
+    <button class="scroll" id="scroll" type="button" aria-pressed="false" aria-label="掛け軸"><span class="cord"></span><span class="sheet"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 88A39 39 0 1 1 68 84" fill="none" stroke="#24458F" stroke-width="6" stroke-linecap="round"/><path d="M34 50h32c0 11-5 16-16 16s-16-5-16-16z" fill="#24458F"/><path d="M54 32c-5-1-7 3-3 5s2 6-3 5" fill="none" stroke="#24458F" stroke-width="3" stroke-linecap="round"/></svg></span></button>
+    <button class="lamp" id="lamp" type="button" aria-pressed="true" aria-label="行灯"><span></span></button>
+    <button class="cup" id="tea" type="button" aria-label="湯のみ"><img src="/trivia/cup-0.webp" alt="" width="720" height="720"></button>
+    <div class="lock" id="lock" role="group" aria-label="鍵"></div>
+    <div class="night"></div>
+    <div class="secret moon" aria-hidden="true"><svg><use href="#s-moon"/></svg><em>●●●</em></div>
+  </div>
+  <div class="words">
+    <p class="series">脱出ゲームシリーズ</p>
+    <h1>この部屋から、<br>出られますか。</h1>
+  </div>
+  <div class="ask"><p id="said" role="status"></p><button class="link" id="hint" type="button">ヒント</button></div>
+</section>
+
+<section class="room himeji" id="himeji" data-tag="姫路">
+  <picture class="art"><source media="(max-width:759px)" srcset="/trivia/himeji-s.webp"><img src="/trivia/himeji.webp" alt="" width="2400" height="1029"></picture>
+  <div class="card">
+    <h2><img src="/trivia/sign.webp" alt="脱出ゲーム からくり屋敷 姫路" width="880" height="508"><span aria-hidden="true">脱出ゲーム</span></h2>
+    <p class="fact" role="status"><span>白くて、飛び立つ鷺(さぎ)みたい。</span><span>だから別名「白鷺城」。</span></p>
+    <div class="do"><button class="btn" id="fact" type="button">トリビア</button><span>近日公開</span><a href="/sunosuno/himeji/">くわしく</a></div>
+  </div>
+  <a class="onward" href="#next">つぎの部屋へ</a>
+</section>
+
+<section class="room next" id="next">
+  <canvas id="shoji" aria-hidden="true"></canvas>
+  <div class="words">
+    <h2>つぎの部屋は、<br>準備中。</h2>
+    <p id="peeked" role="status">障子に、そっと指を。</p>
+    <div class="do"><button class="btn" id="peek" type="button">のぞく</button><a href="#door">はじめの部屋へ</a></div>
+  </div>
+</section>
+</main>
+
+<div class="wipe" aria-hidden="true"><div class="leaf l"><b>脱</b><i></i></div><div class="leaf r"><b>出</b><i></i></div></div>
+<canvas id="air" aria-hidden="true"></canvas>
+
+<dialog id="close" aria-label="湯のみ">
+  <button id="sip" type="button" aria-label="飲む"><img src="/trivia/cup-0.webp" alt="" width="720" height="720"><img src="/trivia/cup-1.webp" alt="" width="720" height="720" loading="lazy"><img src="/trivia/cup-2.webp" alt="" width="720" height="720" loading="lazy"><img src="/trivia/cup-3.webp" alt="" width="720" height="720" loading="lazy"></button>
+  <form method="dialog"><button class="btn">もどす</button></form>
+</dialog>
+<script src="/trivia/app.js?2345d5c0"></script>
+</body>
+</html>
