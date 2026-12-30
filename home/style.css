@@ -51,7 +51,7 @@ p{text-wrap:pretty;word-break:auto-phrase}
 .menu>h2{font-weight:900;font-size:clamp(44px,7vw,104px);line-height:1.1;margin-bottom:clamp(32px,5vw,72px)}
 .group{display:grid;grid-template-columns:minmax(120px,1fr) 5fr;gap:24px;padding-top:28px;border-top:3px solid #1A260C}
 .group+.group{margin-top:clamp(40px,5vw,72px)}
-.group h3{font-weight:900;font-size:20px}
+.group h3{font-weight:900;font-size:20px;word-break:keep-all}
 .group li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end;border-radius:32px;overflow:hidden;background:var(--bg);color:var(--ink)}
 .group li+li{margin-top:20px}
 .fish{--bg:#123C7C;--ink:#EDF7FF}.himeji{--bg:#A6D5F4;--ink:#0D2A40}.skycity{--bg:#CDB2E6;--ink:#2B1636}.clarify{--bg:#00122F;--ink:#FDEBCB}.kartee{--bg:#FAF4FF;--ink:#470B19}.peppa{--bg:#18141A;--ink:#FFE6EC}
