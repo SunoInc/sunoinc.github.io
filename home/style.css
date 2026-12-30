@@ -20,6 +20,7 @@ nav a{white-space:nowrap}
 nav a:hover{text-decoration:underline}
 #lang{border:1.5px solid currentColor;border-radius:99px;padding:0 14px;min-height:44px}
 main{position:relative;z-index:1}
+.stir,.stir *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .scene{height:180vh;height:180svh;pointer-events:none}
 .scene.last{height:125vh;height:125svh}
 .txt{position:sticky;top:0;height:100vh;height:100svh;width:min(39vw,520px);margin-left:max(5vw,20px);display:flex;flex-direction:column;justify-content:center;gap:20px;padding-block:88px 40px}

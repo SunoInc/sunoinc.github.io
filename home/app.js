@@ -527,7 +527,7 @@ function wake(s = .1) { awake = Math.max(awake, s); if (!raf) last = performance
 const spot = e => { const lv = full(), tr = mix(.6, .885, lv ** .8); return [(e.clientX - cup.x) / (cup.r * tr), (e.clientY - cup.y) / (cup.r * tr)]; };
 let prev = null;
 addEventListener("pointermove", e => {
-  if (still.matches) aim = [0, 0]; else if (e.pointerType === "mouse") aim = [clamp((e.clientX - cup.x) / vw, -1, 1) * -.5, clamp((e.clientY - cup.y) / vh, -1, 1) * -.5];
+  if (still.matches) aim = [0, 0]; else if (e.pointerType === "mouse" || touch) aim = [clamp((e.clientX - cup.x) / vw, -1, 1) * -.5, clamp((e.clientY - cup.y) / vh, -1, 1) * -.5];
   const [x, y] = spot(e), t = performance.now(), live = scenes[Math.round(at)];
   if (live === karteeScene) live.move(x, y, 0, 0);
   if (Math.hypot(x, y) < 1 && scrollY < menuTop - vh * .5) {
@@ -537,11 +537,36 @@ addEventListener("pointermove", e => {
 }, { passive: true });
 // Stirring with the button held down must not select the words beside the cup
 document.addEventListener("selectstart", e => { if (prev) e.preventDefault(); });
-addEventListener("click", e => {
-  if (e.target.closest("a,button,input,label,header,.menu,footer") || scrollY > menuTop - vh * .4) return;
+const words = e => e.target.closest?.("a,button,input,label,header,.menu,footer") || scrollY > menuTop - vh * .4;
+let tapped = -1e4;
+function tap(e) {
   const [x, y] = spot(e); if (Math.hypot(x, y) > .97) return;
   const i = Math.round(at); if (i < END) poke(x, y, 2.2, 4); scenes[i].tap?.(x, y, time); wake(4);
+}
+addEventListener("click", e => { if (!words(e) && performance.now() - tapped > 700) tap(e); });
+
+// A finger on the tea stirs it, as the mouse does, instead of scrolling the page. A quick straight flick up or down still moves on to the next scene.
+let touch = null;
+// While a finger is on the tea, holding it still must not select the words nearby
+const lift = () => { touch = prev = null; aim = [0, 0]; document.body.classList.remove("stir"); };
+addEventListener("touchstart", e => {
+  lift(); const f = e.touches[0]; if (e.touches.length > 1 || words(e) || at > END - .5) return;
+  const [x, y] = spot(f); if (Math.hypot(x, y) >= 1) return;
+  const t = performance.now(); touch = { x: f.clientX, y: f.clientY, px: f.clientX, py: f.clientY, t, way: 0 }; prev = [x, y, t]; document.body.classList.add("stir"); poke(x, y, .5, 3); wake(2);
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (!touch) return; if (!e.cancelable) return lift();
+  e.preventDefault(); const f = e.touches[0]; touch.way += Math.hypot(f.clientX - touch.px, f.clientY - touch.py); touch.px = f.clientX; touch.py = f.clientY;
+}, { passive: false });
+addEventListener("touchend", e => {
+  const a = touch; lift(); if (!a) return;
+  const f = e.changedTouches[0], dx = f.clientX - a.x, dy = f.clientY - a.y, held = performance.now() - a.t;
+  if (a.way < 10) { if (held < 500) { tapped = performance.now(); tap(f); } }
+  else if (held < 350 && Math.abs(dy) > 44 && Math.abs(dy) > Math.abs(dx) * 2 && a.way < Math.abs(dy) * 1.35) {
+    const to = dy < 0 ? tops.find(v => v > scrollY + 20) : tops.findLast(v => v < scrollY - 20); if (to !== undefined) scrollTo({ top: to, behavior: still.matches ? "instant" : "smooth" });
+  }
 });
+addEventListener("touchcancel", lift);
 $$("[data-act]").forEach(b => b.addEventListener("click", () => { scenes[+b.dataset.act].act(time); wake(5); }));
 $("#brew").addEventListener("click", () => { teaScene.next(time); wake(3); });
 $("#burn").addEventListener("submit", e => { e.preventDefault(); clarifyScene.act(time); wake(5); });
