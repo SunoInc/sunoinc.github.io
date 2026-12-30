@@ -12,7 +12,7 @@ import json
 import re
 from pathlib import Path
 
-BASE = "https://sunoinc.github.io"
+BASE = "https://sunosuno.jp"
 APP_ID = {"fish": "", "himeji": "", "skycity": ""}  # Fish 6852492329 / 姫路 6853162241
 
 ROOT = Path(__file__).resolve().parent.parent
