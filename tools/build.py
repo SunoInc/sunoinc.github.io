@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 BASE = "https://sunoinc.github.io"
-APP_ID = {"fish": "", "himeji": ""}  # Fish 6852492329 / 姫路 6853162241
+APP_ID = {"fish": "", "himeji": "", "skycity": ""}  # Fish 6852492329 / 姫路 6853162241
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
@@ -84,11 +84,13 @@ def page(lang, where=""):
         **{f"shots:{app}": shots(app, en) for app in SHOTS},
         "lang": '<a id="lang" href="/' + where + '" lang="ja" hreflang="ja">日本語</a>' if en else '<a id="lang" href="/en/' + where + '" lang="en" hreflang="en">English</a>',
         "store": store,
+        "title:skycity": '<img src="/trivia/skycity-title-en.webp" alt="Escape Game: Ancient Sky City" width="960" height="453">' if en else '<img src="/trivia/skycity-title-ja.webp" alt="脱出ゲーム 古代の空中都市" width="960" height="581">',
         "fish": "/sunosuno/fish/" + ("en/" if en else ""),
         "himeji": "/sunosuno/himeji/" + ("en/" if en else ""),
     }
     soon = "<span>Coming soon</span>" if en else "<span>近日公開</span>"
     sale = {"fish": ("無料・広告なし", "Free, no ads"), "himeji": ("無料で最後まで遊べます", "Free to the very end")}
+    sale["skycity"] = sale["himeji"]
     for app, number in APP_ID.items():
         link = f"{store}id{number}"
         out[f"state:{app}"] = f"<span>{sale[app][en]}</span>" if number else soon

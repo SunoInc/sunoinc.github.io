@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="/home/style.css?27af48a2">
-<link rel="stylesheet" href="/trivia/style.css?3e57fa42">
+<link rel="stylesheet" href="/trivia/style.css?b7cb1e06">
 <noscript><style>.room{position:relative!important;visibility:visible!important;opacity:1!important}#tags,.lock{display:none!important}body{overflow:auto!important}</style></noscript>
 </head>
 <body class="trivia">
@@ -79,10 +79,19 @@
   <p id="said" role="status"></p>
 </section>
 
-<section class="room himeji" id="himeji" data-tag="姫路">
+<section class="room view himeji" id="himeji" data-tag="姫路">
   <picture class="art"><source media="(max-width:759px)" srcset="/trivia/himeji-s.webp"><img src="/trivia/himeji.webp" alt="" width="2400" height="1029"></picture>
   <div class="card">
     <h2><img src="/trivia/sign.webp" alt="脱出ゲーム からくり屋敷 姫路" width="880" height="508"><span aria-hidden="true">脱出ゲーム</span></h2>
+    <div class="do"><span>近日公開</span></div>
+  </div>
+  <a class="onward" href="#skycity">つぎの部屋へ</a>
+</section>
+
+<section class="room view skycity" id="skycity" data-tag="空中|都市">
+  <picture class="art"><source media="(max-aspect-ratio:1/1)" srcset="/trivia/skycity-s.webp"><img src="/trivia/skycity.webp" alt="" width="2200" height="1597" loading="lazy"></picture>
+  <div class="card">
+    <h2><img src="/trivia/skycity-title-ja.webp" alt="脱出ゲーム 古代の空中都市" width="960" height="581"></h2>
     <div class="do"><span>近日公開</span></div>
   </div>
   <a class="onward" href="#next">つぎの部屋へ</a>
@@ -105,6 +114,6 @@
   <button id="sip" type="button" aria-label="飲む"><img src="/trivia/cup-0.webp" alt="" width="720" height="720"><img src="/trivia/cup-1.webp" alt="" width="720" height="720" loading="lazy"><img src="/trivia/cup-2.webp" alt="" width="720" height="720" loading="lazy"><img src="/trivia/cup-3.webp" alt="" width="720" height="720" loading="lazy"></button>
   <form method="dialog"><button class="btn">もどす</button></form>
 </dialog>
-<script src="/trivia/app.js?3e57fa42"></script>
+<script src="/trivia/app.js?b7cb1e06"></script>
 </body>
 </html>
