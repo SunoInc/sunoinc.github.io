@@ -28,6 +28,7 @@ HEAD = {"": {
 SHOTS = {
     "fish": [("記号の魚が泳ぐ水槽", "The aquarium, with fish drawn in symbols"), ("泳ぐ生き物を選ぶ画面", "Choosing which creatures swim"), ("魚の進化先が見える画面", "A fish and what it evolves into")],
     "himeji": [("姫路の題字と桜のお城", "The title sign and the castle in cherry blossom"), ("城下町の通り", "A street in the castle town"), ("からくり屋敷の部屋", "A room in the clockwork house")],
+    "skycity": [("題字と、夕焼けの雲に浮かぶ離宮", "The title above a retreat in sunset clouds"), ("水の階段", "The water steps"), ("石柱の庭", "The garden of stone pillars")],
     "clarify": [("新しい記録を選ぶ画面", "Starting a new entry"), ("質問や不安を燃やすプロジェクト", "Prompts, and burning a worry"), ("これまでの記録の一覧", "The timeline of past entries")],
     "kartee": [("通院の記録が並ぶホーム画面", "Home, with clinic visits"), ("お薬リスト", "The medicine list"), ("通院と服薬のカレンダー", "The calendar of visits and doses")],
     "peppa": [("ゲームを探す画面", "Browsing games"), ("検索の画面", "Search"), ("あとで整理する画面", "The Later list")],

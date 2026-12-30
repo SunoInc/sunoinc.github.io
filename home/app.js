@@ -12,7 +12,7 @@ const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r,
 const picture = src => { const i = new Image(); i.onload = () => wake(2); i.src = src; return i; };
 
 // What the visitor has done so far; the last scene counts it up
-const did = new Set(), taste = n => { if (!did.has(n)) { did.add(n); tally(); } };
+const APPS = 6, did = new Set(), taste = n => { if (!did.has(n)) { did.add(n); tally(); } };
 
 /* ---------- ripples on the tea ---------- */
 const N = 128;
@@ -192,6 +192,36 @@ const himejiScene = (() => {
   };
 })();
 
+const skyScene = (() => {
+  const img = picture(here + "skycity-city.webp"), puff = picture("/trivia/skycity-cloud.webp");
+  let clouds, seen = -1, back = -9;
+  const reset = () => { clouds = Array.from({ length: 48 }, (_, i) => { const a = i * 2.4, r = Math.sqrt((i + .5) / 48) * .88; return { x: Math.cos(a) * r, y: Math.sin(a) * r, hx: Math.cos(a) * r, hy: Math.sin(a) * r, vx: 0, vy: 0, s: rand(330, 470), f: i % 2 ? 1 : -1, p: rand(0, TAU) }; }); };
+  reset();
+  const push = (x, y, vx, vy, reach) => { for (const p of clouds) { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy); if (d < reach) { const k = 1 - d / reach; p.vx += (vx + dx / (d + .03) * .7) * k; p.vy += (vy + dy / (d + .03) * .7) * k; } } };
+  return {
+    bg: "#CDB2E6", ink: "#2B1636",
+    draw(c, t, dt) {
+      c.fillStyle = "#8A6C96"; c.fillRect(0, 0, S, S); if (img.naturalWidth) c.drawImage(img, 0, 0, S, S);
+      const lit = seen < 0 ? 0 : smooth((t - seen) * .9), home = t - back < 3;
+      if (lit) { const g = c.createRadialGradient(C, C * .8, 0, C, C * .8, 330); g.addColorStop(0, `rgba(255,214,140,${.34 * lit})`); g.addColorStop(1, "rgba(255,214,140,0)"); c.fillStyle = g; c.fillRect(0, 0, S, S); }
+      let over = 0;
+      for (const p of clouds) {
+        if (home) { p.vx += (p.hx - p.x) * 3 * dt; p.vy += (p.hy - p.y) * 3 * dt; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .965; p.vy *= .965; const d = Math.hypot(p.x, p.y); if (d > 1.02) { p.x *= 1.02 / d; p.y *= 1.02 / d; }
+        if (Math.hypot(p.x, p.y + .12) < .5) over++;
+        if (puff.naturalWidth) { c.save(); c.globalAlpha = .92; c.translate(C + (p.x + Math.sin(t * .3 + p.p) * .025) * C, C + (p.y + Math.sin(t * .4 + p.p) * .012) * C); c.scale(p.f, 1); c.drawImage(puff, -p.s / 2, -p.s * .32, p.s, p.s * .64); c.restore(); }
+      }
+      if (seen < 0 && !home && over < 4) { seen = t; taste(3); poke(0, .2, 2.4, 6); say(3, "都市が、見えました。つづきは、アプリの中で。", "There it is. The rest is waiting in the game."); }
+    },
+    move(x, y, vx, vy) { push(x, y, vx * .5, vy * .5, .34); },
+    tap(x, y) { push(x, y, 0, 0, .6); },
+    act(t) {
+      if (seen >= 0) { seen = -1; back = t; say(3, "雲が、もどってきました。", "The clouds came back."); return; }
+      for (const p of clouds) { const d = Math.hypot(p.x, p.y) || .1; p.vx += p.x / d * rand(.2, .6); p.vy += p.y / d * rand(.2, .6); } for (let i = 0; i < 6; i++) poke(rand(-.6, .6), rand(-.6, .6), .5); say(3, "雲がうすくなりました。もうひと息。", "The clouds are thinning. One more breath.");
+    }
+  };
+})();
+
 const clarifyScene = (() => {
   const ink = document.createElement("canvas"); ink.width = ink.height = S; const ic = ink.getContext("2d");
   let words = "", burn = -1, sparks = [];
@@ -216,12 +246,12 @@ const clarifyScene = (() => {
         c.save(); if (k > 0) { c.beginPath(); c.moveTo(0, 0); c.lineTo(S, 0); for (let x = S; x >= 0; x -= 24) c.lineTo(x, edge + Math.sin(x * .031 + t * 7) * 15 + Math.sin(x * .083 - t * 5) * 9); c.closePath(); c.clip(); }
         c.drawImage(ink, 0, 0); c.restore();
         if (k > 0) for (let i = 0; i < 5; i++) sparks.push({ x: C + rand(-.31, .31) * S, y: edge + rand(-14, 14), r: rand(24, 60), v: rand(170, 330), l: 1, p: rand(0, 6) });
-      } else if (burn >= 0 && !sparks.length) { burn = -1; words = ""; $("#worry").value = ""; write(""); words = $("#worry").placeholder; taste(3); say(3, "燃やしました。少し軽くなりましたか。", "All burned. Feeling a little lighter?"); }
+      } else if (burn >= 0 && !sparks.length) { burn = -1; words = ""; $("#worry").value = ""; write(""); words = $("#worry").placeholder; taste(4); say(4, "燃やしました。少し軽くなりましたか。", "All burned. Feeling a little lighter?"); }
       for (const s of sparks) { s.y -= s.v * dt; s.x += Math.sin(t * 5 + s.p) * 34 * dt; s.l -= dt * 1.25; }
       sparks = sparks.filter(s => s.l > 0);
       for (const [q, f] of [[1, "#4322C9"], [.66, "#7A55FF"], [.34, "#D9CCFF"]]) for (const s of sparks) flame(c, s.x, s.y, s.r * s.l * q, f);
     },
-    act(t) { if (burn >= 0) return; const v = $("#worry").value || $("#worry").placeholder; words = v; write(v); burn = t; say(3, "", ""); for (let i = 0; i < 5; i++) poke(rand(-.5, .5), rand(.2, .5), .9); },
+    act(t) { if (burn >= 0) return; const v = $("#worry").value || $("#worry").placeholder; words = v; write(v); burn = t; say(4, "", ""); for (let i = 0; i < 5; i++) poke(rand(-.5, .5), rand(.2, .5), .9); },
     tap(x, y, t) { this.act(t); }
   };
 })();
@@ -232,7 +262,7 @@ const karteeScene = (() => {
   const reset = () => { pills = when.map((w, i) => ({ i, a: 3.6 + i * 1.05, go: -1 })); count = 0; };
   reset();
   const at = (p, t) => { const a = p.a + Math.sin(t * .5 + p.i) * .07; return [Math.cos(a) * .72, Math.sin(a) * .72]; };
-  const take = (p, t) => { if (p.go >= 0) return; p.go = t; count++; taste(4); const [x, y] = at(p, t); poke(x, y, 1.6); if (count === 3) { done = t; say(4, "今日のお薬、ぜんぶ記録しました。", "All of today’s doses are logged."); } else say(4, `${when[p.i][0]}のお薬を記録しました。`, `Logged the ${["morning", "noon", "evening"][p.i]} dose.`); };
+  const take = (p, t) => { if (p.go >= 0) return; p.go = t; count++; taste(5); const [x, y] = at(p, t); poke(x, y, 1.6); if (count === 3) { done = t; say(5, "今日のお薬、ぜんぶ記録しました。", "All of today’s doses are logged."); } else say(5, `${when[p.i][0]}のお薬を記録しました。`, `Logged the ${["morning", "noon", "evening"][p.i]} dose.`); };
   const heart = (c, x, y, z, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(x, y + z * .9); c.bezierCurveTo(x - z * 1.5, y - z * .1, x - z * .8, y - z * 1.2, x, y - z * .4); c.bezierCurveTo(x + z * .8, y - z * 1.2, x + z * 1.5, y - z * .1, x, y + z * .9); c.fill(); };
   return {
     bg: "#FFB3C1", ink: "#470B19",
@@ -263,7 +293,7 @@ const karteeScene = (() => {
     },
     move(x, y) { const d = Math.hypot(x, y + .1) || 1, k = Math.min(1, d * 2); look = [x / d * k, (y + .1) / d * k]; },
     tap(x, y, t) { const p = pills.find(p => { const [a, b] = at(p, t); return p.go < 0 && Math.hypot(a - x, b - y) < .19; }); if (p) take(p, t); else if (Math.hypot(x, y - .14) < .57) happy = t; },
-    act(t) { const p = pills.find(p => p.go < 0); if (p) take(p, t); else { done = -9; reset(); say(4, "あしたの分です。", "Here are tomorrow’s."); } }
+    act(t) { const p = pills.find(p => p.go < 0); if (p) take(p, t); else { done = -9; reset(); say(5, "あしたの分です。", "Here are tomorrow’s."); } }
   };
 })();
 
@@ -282,7 +312,7 @@ const peppaScene = (() => {
       body.vx += (tx - body.x) * 9 * dt; body.vy += (ty - body.y) * 9 * dt; body.vx *= .955; body.vy *= .955; body.x += body.vx * dt * 2.4; body.y += body.vy * dt * 2.4;
       for (const k of cards) {
         const d = Math.hypot(k.x - body.x, k.y - body.y); k.y += Math.sin(t * 1.3 + k.c) * .012 * dt;
-        if (k.want && d < .46) { k.x = mix(k.x, body.x, .12); k.y = mix(k.y, body.y, .12); k.z -= dt * 2.2; if (k.z < .1) { k.dead = 1; eaten++; taste(5); gulp = t; poke(body.x, body.y, 1.8, 6); say(5, `「あとで」に${eaten}本たまりました。`, `${eaten} ${eaten > 1 ? "games" : "game"} saved for later.`); } }
+        if (k.want && d < .46) { k.x = mix(k.x, body.x, .12); k.y = mix(k.y, body.y, .12); k.z -= dt * 2.2; if (k.z < .1) { k.dead = 1; eaten++; taste(6); gulp = t; poke(body.x, body.y, 1.8, 6); say(6, `「あとで」に${eaten}本たまりました。`, `${eaten} ${eaten > 1 ? "games" : "game"} saved for later.`); } }
         c.save(); c.translate(C + k.x * C, C + k.y * C); c.rotate(k.a + Math.sin(t + k.c) * .06); c.scale(k.z, k.z);
         c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.roundRect(-38, -48, 88, 112, 16); c.fill(); c.fillStyle = shade[k.c]; c.beginPath(); c.roundRect(-46, -58, 92, 116, 16); c.fill();
         c.fillStyle = c.strokeStyle = "#fff"; c.lineWidth = 11; c.lineJoin = c.lineCap = "round"; c.beginPath();
@@ -339,7 +369,7 @@ const endScene = (() => {
     bg: "#DDE9A8", ink: "#1A260C",
     draw(c, t) {
       const g = c.createRadialGradient(C * .9, C * .85, 30, C, C, C); g.addColorStop(0, "#FBF9F0"); g.addColorStop(1, "#D9D5C2"); c.fillStyle = g; c.fillRect(0, 0, S, S);
-      const all = did.size === 5; if (all && mended < 0) mended = t;
+      const all = did.size === APPS; if (all && mended < 0) mended = t;
       c.lineCap = c.lineJoin = "round";
       if (all) {
         const k = paused ? 1 : clamp((t - mended) / 2.2); c.save(); c.setLineDash([k * 420, 999]);
@@ -353,13 +383,13 @@ const endScene = (() => {
   };
 })();
 function tally() {
-  const names = en ? ["Fish", "Himeji", "Clarify", "Kartee", "Peppa"] : ["Fish", "姫路", "Clarify", "Kartee", "Peppa"], ids = ["fish", "himeji", "clarify", "kartee", "peppa"], left = [1, 2, 3, 4, 5].filter(n => !did.has(n)), p = $("#tally");
-  if (!left.length) { p.textContent = en ? "You tried all five. The cup is mended with gold, just for you." : "5杯とも、味わいましたね。お礼に、器を金で継いでおきました。"; return; }
-  p.textContent = en ? `You tried ${did.size} of 5 cups. Still waiting: ` : `5杯のうち${did.size}杯を味わいました。まだなのは、`;
+  const names = en ? ["Fish", "Himeji", "Sky City", "Clarify", "Kartee", "Peppa"] : ["Fish", "姫路", "空中都市", "Clarify", "Kartee", "Peppa"], ids = ["fish", "himeji", "skycity", "clarify", "kartee", "peppa"], left = [1, 2, 3, 4, 5, 6].filter(n => !did.has(n)), p = $("#tally");
+  if (!left.length) { p.textContent = en ? "You tried all six. The cup is mended with gold, just for you." : "6杯とも、味わいましたね。お礼に、器を金で継いでおきました。"; return; }
+  p.textContent = en ? `You tried ${did.size} of 6 cups. Still waiting: ` : `6杯のうち${did.size}杯を味わいました。まだなのは、`;
   left.forEach((n, i) => { const a = document.createElement("a"); a.href = "#" + ids[n - 1]; a.textContent = names[n - 1]; p.append(i ? (en ? ", " : "、") : "", a); });
   p.append(en ? "." : "です。");
 }
-const scenes = [teaScene, fishScene, himejiScene, clarifyScene, karteeScene, peppaScene, endScene];
+const scenes = [teaScene, fishScene, himejiScene, skyScene, clarifyScene, karteeScene, peppaScene, endScene], END = scenes.length - 1;
 
 /* ---------- the cup itself ---------- */
 let canvas = $("#cup"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
@@ -456,9 +486,11 @@ function place() {
   const span = (tops[i + 1] ?? menuTop) - tops[i], k = i < tops.length - 1 ? smooth(((scrollY - tops[i]) / span - .42) / .42) : 0;
   at = i + k; const a = seats[i], b = seats[i + 1] || a; cup = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), r: mix(a.r, b.r, k) }; return [i, k];
 }
+// The cup empties a little with every app, and is empty at the end
+const full = () => clamp(at >= END - 1 ? .42 * (END - at) : 1 - at * .58 / (END - 1));
 let shown = "";
 function dress(i, k) {
-  const a = scenes[i], b = scenes[Math.min(i + 1, 6)], A = hex(a.bg), B = hex(b.bg), col = A.map((v, j) => Math.round(mix(v, B[j], k)));
+  const a = scenes[i], b = scenes[Math.min(i + 1, END)], A = hex(a.bg), B = hex(b.bg), col = A.map((v, j) => Math.round(mix(v, B[j], k)));
   const key = i + ":" + k.toFixed(3); if (key === shown) return col; shown = key;
   const st = document.body.style; st.setProperty("--bg", `rgb(${col})`); st.setProperty("--ink", k < .5 ? a.ink : b.ink);
   texts.forEach((t, j) => { const o = j === i ? 1 - clamp(k * 2.6) : j === i + 1 ? clamp((k - .55) * 2.6) : 0; t.style.opacity = o; t.classList.toggle("off", o < .3); });
@@ -476,7 +508,7 @@ function render(dt) {
   gl.activeTexture(gl.TEXTURE1); if (k > 0) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layers[1].canvas);
   gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, N, 0, gl.RG, gl.FLOAT, slope);
   gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.ctr, cup.x * ratio, cup.y * ratio); gl.uniform1f(U.R, cup.r * ratio);
-  gl.uniform2f(U.tilt, tilt[0], tilt[1]); gl.uniform1f(U.T, time); gl.uniform1f(U.level, clamp(at >= 5 ? .42 * (6 - at) : 1 - at * .116)); gl.uniform1f(U.m, k);
+  gl.uniform2f(U.tilt, tilt[0], tilt[1]); gl.uniform1f(U.T, time); gl.uniform1f(U.level, full()); gl.uniform1f(U.m, k);
   gl.uniform1f(U.steam, clamp(1 - at) * .8); gl.uniform3f(U.bg, ...col.map(v => v / 255)); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 function frame(ts) {
@@ -484,7 +516,7 @@ function frame(ts) {
   if (!paused || awake > 0) {
     time += dt; for (let i = 0; i < 2; i++) tilt[i] += (aim[i] - tilt[i]) * Math.min(1, dt * 5);
     for (let i = 0; i < (dt > .022 ? 2 : 1); i++) ripple();
-    if (!paused && (idle -= dt) < 0) { idle = rand(2.2, 4.5); const a = rand(0, TAU), r = rand(0, .7); if (at < 5.5) poke(Math.cos(a) * r, Math.sin(a) * r, .55, 3); }
+    if (!paused && (idle -= dt) < 0) { idle = rand(2.2, 4.5); const a = rand(0, TAU), r = rand(0, .7); if (at < END - .5) poke(Math.cos(a) * r, Math.sin(a) * r, .55, 3); }
   }
   render(paused && !awake ? 0 : dt);
   if (gap > 30 && gap < 200) { if (++slow > 45 && quality > .55) { quality *= .8; slow = 0; layout(); } } else slow = Math.max(0, slow - 1);
@@ -492,12 +524,12 @@ function frame(ts) {
 }
 function go() { if (!raf && !document.hidden && scrollY < menuTop && (!paused || awake > 0)) { raf = requestAnimationFrame(frame); } }
 function wake(s = .1) { awake = Math.max(awake, s); if (!raf) last = performance.now(); go(); }
-const spot = e => { const lv = clamp(at >= 5 ? .42 * (6 - at) : 1 - at * .116), tr = mix(.6, .885, lv ** .8); return [(e.clientX - cup.x) / (cup.r * tr), (e.clientY - cup.y) / (cup.r * tr)]; };
+const spot = e => { const lv = full(), tr = mix(.6, .885, lv ** .8); return [(e.clientX - cup.x) / (cup.r * tr), (e.clientY - cup.y) / (cup.r * tr)]; };
 let prev = null;
 addEventListener("pointermove", e => {
   if (still.matches) aim = [0, 0]; else if (e.pointerType === "mouse") aim = [clamp((e.clientX - cup.x) / vw, -1, 1) * -.5, clamp((e.clientY - cup.y) / vh, -1, 1) * -.5];
   const [x, y] = spot(e), t = performance.now(), live = scenes[Math.round(at)];
-  if (Math.round(at) === 4) live.move(x, y, 0, 0);
+  if (live === karteeScene) live.move(x, y, 0, 0);
   if (Math.hypot(x, y) < 1 && scrollY < menuTop - vh * .5) {
     if (prev) { const dt = Math.max(8, t - prev[2]) / 1000, vx = clamp((x - prev[0]) / dt, -6, 6), vy = clamp((y - prev[1]) / dt, -6, 6); live.move?.(x, y, vx, vy); poke(x, y, Math.min(.24, Math.hypot(vx, vy) * .045), 2.6); wake(2); }
     prev = [x, y, t];
@@ -508,7 +540,7 @@ document.addEventListener("selectstart", e => { if (prev) e.preventDefault(); })
 addEventListener("click", e => {
   if (e.target.closest("a,button,input,label,header,.menu,footer") || scrollY > menuTop - vh * .4) return;
   const [x, y] = spot(e); if (Math.hypot(x, y) > .97) return;
-  const i = Math.round(at); if (i < 6) poke(x, y, 2.2, 4); scenes[i].tap?.(x, y, time); wake(4);
+  const i = Math.round(at); if (i < END) poke(x, y, 2.2, 4); scenes[i].tap?.(x, y, time); wake(4);
 });
 $$("[data-act]").forEach(b => b.addEventListener("click", () => { scenes[+b.dataset.act].act(time); wake(5); }));
 $("#brew").addEventListener("click", () => { teaScene.next(time); wake(3); });
