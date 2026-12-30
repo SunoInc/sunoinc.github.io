@@ -12,7 +12,7 @@ const disc = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r,
 const picture = src => { const i = new Image(); i.onload = () => wake(2); i.src = src; return i; };
 
 // What the visitor has done so far; the last scene counts it up
-const APPS = 6, did = new Set(), taste = n => { if (!did.has(n)) { did.add(n); tally(); } };
+const APPS = 7, did = new Set(), taste = n => { if (!did.has(n)) { did.add(n); tally(); } };
 
 /* ---------- ripples on the tea ---------- */
 const N = 128;
@@ -222,6 +222,58 @@ const skyScene = (() => {
   };
 })();
 
+const runScene = (() => {
+  // A quiet map in white and grey. The only colour is where you ran, as in the app.
+  const land = document.createElement("canvas"); land.width = land.height = S;
+  const orange = "#F0410F", dark = "#0B0B0C", from = 2.45, KM = 5;
+  const road = a => { const r = C * .755 * (1 + .03 * Math.sin(a * 3 + .5) + .022 * Math.cos(a * 2 + 2.6)); return [C + Math.cos(a) * r * .97, C + Math.sin(a) * r]; };
+  const trace = (c, a, b) => { c.beginPath(); const n = Math.max(2, Math.ceil(Math.abs(b - a) / .04)); for (let i = 0; i <= n; i++) c[i ? "lineTo" : "moveTo"](...road(mix(a, b, i / n))); };
+  {
+    const c = land.getContext("2d"); c.fillStyle = "#E7E6DE"; c.fillRect(0, 0, S, S); c.lineCap = c.lineJoin = "round";
+    c.save(); c.translate(C, C); c.rotate(-.21); c.strokeStyle = "#F6F5F0";
+    for (let i = -7; i <= 7; i++) { c.lineWidth = i % 3 ? 7 : 15; c.beginPath(); c.moveTo(i * 78 + 20, -S); c.lineTo(i * 78 - 10, S); c.stroke(); c.beginPath(); c.moveTo(-S, i * 66 + 14); c.lineTo(S, i * 66 - 8); c.stroke(); }
+    c.restore();
+    trace(c, 0, TAU); c.fillStyle = "#D9DED0"; c.fill();
+    c.save(); c.translate(C, C); c.scale(.81, .81); c.translate(-C, -C); trace(c, 0, TAU); c.strokeStyle = "#C9D3D8"; c.lineWidth = 30; c.stroke(); c.fillStyle = "#E3E6DB"; c.fill(); c.restore();
+    trace(c, 0, TAU); c.strokeStyle = "#CFCEC5"; c.lineWidth = 52; c.stroke(); c.strokeStyle = "#FBFAF6"; c.lineWidth = 44; c.stroke();
+  }
+  // Angles along the road, counted from the start: where the runner is, wants to be, and how far each way the line reaches
+  let at = 0, goal = 0, lo = 0, hi = 0, laps = 0, done = -9, auto = 0, seen = null, clock = 0, step = 0;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), reset = () => { lo = hi = goal = at = wrap(at); lo = hi = at; done = -9; auto = 0; seen = null; };
+  const lap = t => {
+    done = t; laps++; taste(4); hi = lo + TAU; const [x, y] = road(from + at); poke(x / C - 1, y / C - 1, 2.2, 6);
+    say(4, `1周、おつかれさまでした。今年${laps}回目のランです。`, laps > 1 ? `Nice lap. That’s run number ${laps} this year.` : "Nice lap. That’s your first run this year.");
+  };
+  return {
+    bg: "#EFEEE8", ink: dark,
+    draw(c, t, dt) {
+      clock = t; c.drawImage(land, 0, 0); c.lineCap = c.lineJoin = "round";
+      if (done > 0 && t - done > 6) reset();
+      if (done < 0) {
+        if (auto) goal = at + auto * .6;
+        const d = clamp(goal - at, -(auto ? 1.9 : 5) * dt, (auto ? 1.9 : 5) * dt); at += d; lo = Math.min(lo, at); hi = Math.max(hi, at);
+        if ((step += Math.abs(d)) > .42) { step = 0; const [x, y] = road(from + at); poke(x / C - 1, y / C - 1, .5, 3); }
+        if (hi - lo >= TAU) lap(t);
+      }
+      c.strokeStyle = orange; if (laps && done < 0) { c.globalAlpha = .22; c.lineWidth = 16; trace(c, 0, TAU); c.stroke(); c.globalAlpha = 1; }
+      if (hi - lo > .01) { c.lineWidth = 27; trace(c, from + lo, from + hi); c.stroke(); }
+      const km = (Math.min(hi - lo, TAU) / TAU * KM).toFixed(2);
+      c.fillStyle = dark; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `800 158px ui-rounded,"SF Pro Rounded",${FONT}`; c.fillText(km, C, C + 46);
+      c.fillStyle = "#666663"; c.font = `900 38px ui-rounded,"SF Pro Rounded",${FONT}`; c.fillText("KM", C, C + 104);
+      const [x, y] = road(from + at), beat = done < 0 && hi - lo < .01 ? .5 + .5 * Math.sin(t * 3) : 0;
+      disc(c, x, y, 50 + beat * 16, `rgba(11,11,12,${.13 - beat * .04})`); disc(c, x, y, 34, "#fff"); disc(c, x, y, 24, dark);
+    },
+    // The runner keeps to the road and follows the finger around it
+    move(x, y) {
+      if (done > 0 || Math.hypot(x, y) < .22) { seen = null; return; }
+      const a = Math.atan2(y, x / .97) - from; auto = 0;
+      goal = seen && clock - seen[1] < .3 ? goal + wrap(a - seen[0]) : at + wrap(a - at); goal = clamp(goal, at - 2.6, at + 2.6); seen = [a, clock];
+    },
+    tap(x, y) { if (done > 0) reset(); auto = 0; seen = null; goal = at + wrap(Math.atan2(y, x / .97) - from - at); },
+    act() { if (done > 0) reset(); auto = hi - at > at - lo + .01 ? -1 : 1; say(4, "", ""); }
+  };
+})();
+
 const clarifyScene = (() => {
   const ink = document.createElement("canvas"); ink.width = ink.height = S; const ic = ink.getContext("2d");
   let words = "", burn = -1, sparks = [];
@@ -246,12 +298,12 @@ const clarifyScene = (() => {
         c.save(); if (k > 0) { c.beginPath(); c.moveTo(0, 0); c.lineTo(S, 0); for (let x = S; x >= 0; x -= 24) c.lineTo(x, edge + Math.sin(x * .031 + t * 7) * 15 + Math.sin(x * .083 - t * 5) * 9); c.closePath(); c.clip(); }
         c.drawImage(ink, 0, 0); c.restore();
         if (k > 0) for (let i = 0; i < 5; i++) sparks.push({ x: C + rand(-.31, .31) * S, y: edge + rand(-14, 14), r: rand(24, 60), v: rand(170, 330), l: 1, p: rand(0, 6) });
-      } else if (burn >= 0 && !sparks.length) { burn = -1; words = ""; $("#worry").value = ""; write(""); words = $("#worry").placeholder; taste(4); say(4, "燃やしました。少し軽くなりましたか。", "All burned. Feeling a little lighter?"); }
+      } else if (burn >= 0 && !sparks.length) { burn = -1; words = ""; $("#worry").value = ""; write(""); words = $("#worry").placeholder; taste(5); say(5, "燃やしました。少し軽くなりましたか。", "All burned. Feeling a little lighter?"); }
       for (const s of sparks) { s.y -= s.v * dt; s.x += Math.sin(t * 5 + s.p) * 34 * dt; s.l -= dt * 1.25; }
       sparks = sparks.filter(s => s.l > 0);
       for (const [q, f] of [[1, "#4322C9"], [.66, "#7A55FF"], [.34, "#D9CCFF"]]) for (const s of sparks) flame(c, s.x, s.y, s.r * s.l * q, f);
     },
-    act(t) { if (burn >= 0) return; const v = $("#worry").value || $("#worry").placeholder; words = v; write(v); burn = t; say(4, "", ""); for (let i = 0; i < 5; i++) poke(rand(-.5, .5), rand(.2, .5), .9); },
+    act(t) { if (burn >= 0) return; const v = $("#worry").value || $("#worry").placeholder; words = v; write(v); burn = t; say(5, "", ""); for (let i = 0; i < 5; i++) poke(rand(-.5, .5), rand(.2, .5), .9); },
     tap(x, y, t) { this.act(t); }
   };
 })();
@@ -262,7 +314,7 @@ const karteeScene = (() => {
   const reset = () => { pills = when.map((w, i) => ({ i, a: 3.6 + i * 1.05, go: -1 })); count = 0; };
   reset();
   const at = (p, t) => { const a = p.a + Math.sin(t * .5 + p.i) * .07; return [Math.cos(a) * .72, Math.sin(a) * .72]; };
-  const take = (p, t) => { if (p.go >= 0) return; p.go = t; count++; taste(5); const [x, y] = at(p, t); poke(x, y, 1.6); if (count === 3) { done = t; say(5, "今日のお薬、ぜんぶ記録しました。", "All of today’s doses are logged."); } else say(5, `${when[p.i][0]}のお薬を記録しました。`, `Logged the ${["morning", "noon", "evening"][p.i]} dose.`); };
+  const take = (p, t) => { if (p.go >= 0) return; p.go = t; count++; taste(6); const [x, y] = at(p, t); poke(x, y, 1.6); if (count === 3) { done = t; say(6, "今日のお薬、ぜんぶ記録しました。", "All of today’s doses are logged."); } else say(6, `${when[p.i][0]}のお薬を記録しました。`, `Logged the ${["morning", "noon", "evening"][p.i]} dose.`); };
   const heart = (c, x, y, z, f) => { c.fillStyle = f; c.beginPath(); c.moveTo(x, y + z * .9); c.bezierCurveTo(x - z * 1.5, y - z * .1, x - z * .8, y - z * 1.2, x, y - z * .4); c.bezierCurveTo(x + z * .8, y - z * 1.2, x + z * 1.5, y - z * .1, x, y + z * .9); c.fill(); };
   return {
     bg: "#FFB3C1", ink: "#470B19",
@@ -293,7 +345,7 @@ const karteeScene = (() => {
     },
     move(x, y) { const d = Math.hypot(x, y + .1) || 1, k = Math.min(1, d * 2); look = [x / d * k, (y + .1) / d * k]; },
     tap(x, y, t) { const p = pills.find(p => { const [a, b] = at(p, t); return p.go < 0 && Math.hypot(a - x, b - y) < .19; }); if (p) take(p, t); else if (Math.hypot(x, y - .14) < .57) happy = t; },
-    act(t) { const p = pills.find(p => p.go < 0); if (p) take(p, t); else { done = -9; reset(); say(5, "あしたの分です。", "Here are tomorrow’s."); } }
+    act(t) { const p = pills.find(p => p.go < 0); if (p) take(p, t); else { done = -9; reset(); say(6, "あしたの分です。", "Here are tomorrow’s."); } }
   };
 })();
 
@@ -312,7 +364,7 @@ const peppaScene = (() => {
       body.vx += (tx - body.x) * 9 * dt; body.vy += (ty - body.y) * 9 * dt; body.vx *= .955; body.vy *= .955; body.x += body.vx * dt * 2.4; body.y += body.vy * dt * 2.4;
       for (const k of cards) {
         const d = Math.hypot(k.x - body.x, k.y - body.y); k.y += Math.sin(t * 1.3 + k.c) * .012 * dt;
-        if (k.want && d < .46) { k.x = mix(k.x, body.x, .12); k.y = mix(k.y, body.y, .12); k.z -= dt * 2.2; if (k.z < .1) { k.dead = 1; eaten++; taste(6); gulp = t; poke(body.x, body.y, 1.8, 6); say(6, `「あとで」に${eaten}本たまりました。`, `${eaten} ${eaten > 1 ? "games" : "game"} saved for later.`); } }
+        if (k.want && d < .46) { k.x = mix(k.x, body.x, .12); k.y = mix(k.y, body.y, .12); k.z -= dt * 2.2; if (k.z < .1) { k.dead = 1; eaten++; taste(7); gulp = t; poke(body.x, body.y, 1.8, 6); say(7, `「あとで」に${eaten}本たまりました。`, `${eaten} ${eaten > 1 ? "games" : "game"} saved for later.`); } }
         c.save(); c.translate(C + k.x * C, C + k.y * C); c.rotate(k.a + Math.sin(t + k.c) * .06); c.scale(k.z, k.z);
         c.fillStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.roundRect(-38, -48, 88, 112, 16); c.fill(); c.fillStyle = shade[k.c]; c.beginPath(); c.roundRect(-46, -58, 92, 116, 16); c.fill();
         c.fillStyle = c.strokeStyle = "#fff"; c.lineWidth = 11; c.lineJoin = c.lineCap = "round"; c.beginPath();
@@ -383,13 +435,13 @@ const endScene = (() => {
   };
 })();
 function tally() {
-  const names = en ? ["Fish", "Himeji", "Sky City", "Clarify", "Kartee", "Peppa"] : ["Fish", "姫路", "空中都市", "Clarify", "Kartee", "Peppa"], ids = ["fish", "himeji", "skycity", "clarify", "kartee", "peppa"], left = [1, 2, 3, 4, 5, 6].filter(n => !did.has(n)), p = $("#tally");
-  if (!left.length) { p.textContent = en ? "You tried all six. The cup is mended with gold, just for you." : "6杯とも、味わいましたね。お礼に、器を金で継いでおきました。"; return; }
-  p.textContent = en ? `You tried ${did.size} of 6 cups. Still waiting: ` : `6杯のうち${did.size}杯を味わいました。まだなのは、`;
+  const names = en ? ["Fish", "Himeji", "Sky City", "Simple Running", "Clarify", "Kartee", "Peppa"] : ["Fish", "姫路", "空中都市", "Simple Running", "Clarify", "Kartee", "Peppa"], ids = ["fish", "himeji", "skycity", "running", "clarify", "kartee", "peppa"], left = [1, 2, 3, 4, 5, 6, 7].filter(n => !did.has(n)), p = $("#tally");
+  if (!left.length) { p.textContent = en ? "You tried all seven. The cup is mended with gold, just for you." : "7杯とも、味わいましたね。お礼に、器を金で継いでおきました。"; return; }
+  p.textContent = en ? `You tried ${did.size} of 7 cups. Still waiting: ` : `7杯のうち${did.size}杯を味わいました。まだなのは、`;
   left.forEach((n, i) => { const a = document.createElement("a"); a.href = "#" + ids[n - 1]; a.textContent = names[n - 1]; p.append(i ? (en ? ", " : "、") : "", a); });
   p.append(en ? "." : "です。");
 }
-const scenes = [teaScene, fishScene, himejiScene, skyScene, clarifyScene, karteeScene, peppaScene, endScene], END = scenes.length - 1;
+const scenes = [teaScene, fishScene, himejiScene, skyScene, runScene, clarifyScene, karteeScene, peppaScene, endScene], END = scenes.length - 1;
 
 /* ---------- the cup itself ---------- */
 let canvas = $("#cup"), gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });

@@ -13,13 +13,13 @@ import re
 from pathlib import Path
 
 BASE = "https://sunosuno.jp"
-APP_ID = {"fish": "", "himeji": "", "skycity": ""}  # Fish 6852492329 / 姫路 6853162241
+APP_ID = {"fish": "", "himeji": "", "skycity": "", "running": ""}  # Fish 6852492329 / 姫路 6853162241
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
 HEAD = {"": {
-    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
-    "en": ("sunosuno | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, an escape game, a journal, a medicine log and a game log."),
+    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ランニング、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
+    "en": ("sunosuno | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, escape games, a running app, a journal, a medicine log and a game log."),
 }, "trivia/": {
     "ja": ("脱出ゲームシリーズ | sunosuno", "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。"),
     "en": ("Escape game series | sunosuno", "Can you get out of this room? Open the lock and step into the next one. The escape game series by sunosuno."),
@@ -29,6 +29,7 @@ SHOTS = {
     "fish": [("記号の魚が泳ぐ水槽", "The aquarium, with fish drawn in symbols"), ("泳ぐ生き物を選ぶ画面", "Choosing which creatures swim"), ("魚の進化先が見える画面", "A fish and what it evolves into")],
     "himeji": [("姫路の題字と桜のお城", "The title sign and the castle in cherry blossom"), ("城下町の通り", "A street in the castle town"), ("からくり屋敷の部屋", "A room in the clockwork house")],
     "skycity": [("題字と、夕焼けの雲に浮かぶ離宮", "The title above a retreat in sunset clouds"), ("水の階段", "The water steps"), ("石柱の庭", "The garden of stone pillars")],
+    "running": [("今年走った道が重なる地図", "A map of every route run this year"), ("1回のランの地図と距離", "One run, with its map and distance"), ("走った日のカレンダー", "The calendar of running days")],
     "clarify": [("新しい記録を選ぶ画面", "Starting a new entry"), ("質問や不安を燃やすプロジェクト", "Prompts, and burning a worry"), ("これまでの記録の一覧", "The timeline of past entries")],
     "kartee": [("通院の記録が並ぶホーム画面", "Home, with clinic visits"), ("お薬リスト", "The medicine list"), ("通院と服薬のカレンダー", "The calendar of visits and doses")],
     "peppa": [("ゲームを探す画面", "Browsing games"), ("検索の画面", "Search"), ("あとで整理する画面", "The Later list")],
@@ -92,6 +93,7 @@ def page(lang, where=""):
     soon = "<span>Coming soon</span>" if en else "<span>近日公開</span>"
     sale = {"fish": ("無料・広告なし", "Free, no ads"), "himeji": ("無料で最後まで遊べます", "Free to the very end")}
     sale["skycity"] = sale["himeji"]
+    sale["running"] = ("公開中", "Out now")
     for app, number in APP_ID.items():
         link = f"{store}id{number}"
         out[f"state:{app}"] = f"<span>{sale[app][en]}</span>" if number else soon
