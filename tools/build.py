@@ -18,11 +18,11 @@ APP_ID = {"fish": "6852492329", "himeji": "6853162241", "skycity": "", "running"
 ROOT = Path(__file__).resolve().parent.parent
 SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
 HEAD = {"": {
-    "ja": ("sunosuno | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ランニング、ジャーナル、お薬の記録、ゲームの記録。sunosunoのアプリのホームページです。"),
-    "en": ("sunosuno | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, escape games, a running app, a journal, a medicine log and a game log."),
+    "ja": ("SUNOSUNO | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ランニング、ジャーナル、お薬の記録、ゲームの記録。SUNOSUNOのアプリのホームページです。"),
+    "en": ("SUNOSUNO | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, escape games, a running app, a journal, a medicine log and a game log."),
 }, "trivia/": {
-    "ja": ("脱出ゲームシリーズ | sunosuno", "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。sunosunoの脱出ゲームシリーズです。"),
-    "en": ("Escape game series | sunosuno", "Can you get out of this room? Open the lock and step into the next one. The escape game series by sunosuno."),
+    "ja": ("脱出ゲームシリーズ | SUNOSUNO", "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。SUNOSUNOの脱出ゲームシリーズです。"),
+    "en": ("Escape game series | SUNOSUNO", "Can you get out of this room? Open the lock and step into the next one. The escape game series by SUNOSUNO."),
 }}
 
 SHOTS = {
@@ -67,7 +67,7 @@ def page(lang, where=""):
 <link rel="alternate" hreflang="en" href="{BASE}/en/{where}">
 <link rel="alternate" hreflang="x-default" href="{BASE}/{where}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="sunosuno">
+<meta property="og:site_name" content="SUNOSUNO">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -75,7 +75,7 @@ def page(lang, where=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/home/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/home/touch.png">
-<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "sunosuno", "url": BASE + "/", "logo": BASE + "/home/touch.png", "description": desc}, ensure_ascii=False)}</script>"""
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "SUNOSUNO", "url": BASE + "/", "logo": BASE + "/home/touch.png", "description": desc}, ensure_ascii=False)}</script>"""
     out = {
         "head": head,
         "v": version("home"),

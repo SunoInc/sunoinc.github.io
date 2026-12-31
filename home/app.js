@@ -428,7 +428,7 @@ const endScene = (() => {
         for (const [w, f] of [[13, "#9A6A16"], [9, gold], [3, "#F6DB8C"]]) { c.lineWidth = w; c.strokeStyle = f; for (const l of cracks) { c.beginPath(); l.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](C + x * C, C + y * C)); c.stroke(); } }
         c.restore();
       }
-      c.globalAlpha = .92; c.drawImage(ring, 0, 0); c.fillStyle = c.strokeStyle = blue; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `900 78px ${FONT}`; c.fillText("sunosuno", C, C + 82);
+      c.globalAlpha = .92; c.drawImage(ring, 0, 0); c.fillStyle = c.strokeStyle = blue; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `900 72px ${FONT}`; c.fillText("SUNOSUNO", C, C + 96);
       c.lineWidth = 12; c.beginPath(); c.moveTo(C - 56, C - 46); c.lineTo(C + 56, C - 46); c.bezierCurveTo(C + 56, C, C + 34, C + 14, C, C + 14); c.bezierCurveTo(C - 34, C + 14, C - 56, C, C - 56, C - 46); c.stroke();
       c.lineWidth = 9; c.beginPath(); c.moveTo(C + 18, C - 124); c.bezierCurveTo(C - 17, C - 132, C - 24, C - 100, C, C - 95); c.bezierCurveTo(C + 24, C - 90, C + 14, C - 62, C - 18, C - 70); c.stroke(); c.globalAlpha = 1;
     }
