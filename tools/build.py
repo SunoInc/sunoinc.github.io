@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 BASE = "https://sunosuno.jp"
-APP_ID = {"fish": "6852492329", "himeji": "", "skycity": "", "running": ""}  # Fish 6852492329 / 姫路 6853162241
+APP_ID = {"fish": "6852492329", "himeji": "6853162241", "skycity": "", "running": ""}  # Fish 6852492329 / 姫路 6853162241
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
