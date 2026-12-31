@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 BASE = "https://sunosuno.jp"
-APP_ID = {"fish": "6852492329", "himeji": "6853162241", "skycity": "", "running": ""}  # Fish 6852492329 / 姫路 6853162241
+APP_ID = {"fish": "6852492329", "himeji": "6853162241", "skycity": "", "running": "", "peppa": ""}  # Peppa 6804417373(ストアで見られるようになったら入れる)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
@@ -94,6 +94,7 @@ def page(lang, where=""):
     sale = {"fish": ("無料・広告なし", "Free, no ads"), "himeji": ("無料で最後まで遊べます", "Free to the very end")}
     sale["skycity"] = sale["himeji"]
     sale["running"] = ("公開中", "Out now")
+    sale["peppa"] = ("公開中・無料・英語のアプリ", "Free on the App Store")
     for app, number in APP_ID.items():
         link = f"{store}id{number}"
         out[f"state:{app}"] = f"<span>{sale[app][en]}</span>" if number else soon
