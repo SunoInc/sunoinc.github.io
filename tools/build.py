@@ -75,8 +75,9 @@ def page(lang, where=""):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/{og}-{lang}.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/home/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/home/touch.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/home/icon.svg?2" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/home/touch.png?2">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Organization", "name": "SUNOSUNO", "url": BASE + "/", "logo": BASE + "/home/touch.png", "description": desc}, ensure_ascii=False)}</script>"""
     out = {
         "head": head,
