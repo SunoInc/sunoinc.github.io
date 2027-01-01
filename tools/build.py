@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """トップページを書き出す: python3 tools/build.py
 
-文章は tools/index.src.html(トップ)と tools/trivia.src.html(脱出ゲームシリーズ)にある。
+文章は tools/index.src.html(トップ)と tools/trivia.src.html(脱出ゲームシリーズ)、tools/privacy.src.html(このサイトのプライバシー)にある。
 日本語が本文、英語は data-en。
 ・ドメインを付けたら BASE を書き換える
 ・アプリの配信が始まったら APP_ID に番号を入れる
@@ -16,14 +16,36 @@ BASE = "https://sunosuno.jp"
 APP_ID = {"fish": "6852492329", "himeji": "6853162241", "skycity": "", "running": "", "peppa": ""}  # Peppa 6804417373(ストアで見られるようになったら入れる)
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text()}
+SRC = {"": (ROOT / "tools/index.src.html").read_text(), "trivia/": (ROOT / "tools/trivia.src.html").read_text(), "privacy/": (ROOT / "tools/privacy.src.html").read_text()}
 HEAD = {"": {
     "ja": ("SUNOSUNO | ひと息つけるプロダクトスタジオ", "お茶を飲みながら、ふう〜っとできるプロダクトを。水槽、脱出ゲーム、ランニング、ジャーナル、お薬の記録、ゲームの記録。SUNOSUNOのアプリのホームページです。"),
     "en": ("SUNOSUNO | A product studio for a tea break", "Products that let you breathe out, over a cup of tea: an aquarium, escape games, a running app, a journal, a medicine log and a game log."),
 }, "trivia/": {
     "ja": ("脱出ゲームシリーズ | SUNOSUNO", "この部屋から、出られますか。花鳥風月の錠をあけて、つぎの部屋へ。SUNOSUNOの脱出ゲームシリーズです。"),
     "en": ("Escape game series | SUNOSUNO", "Can you get out of this room? Open the lock and step into the next one. The escape game series by SUNOSUNO."),
+}, "privacy/": {
+    "ja": ("このサイトのプライバシー | SUNOSUNO", "SUNOSUNOのホームページでの、アクセス解析と情報の扱いについて。"),
+    "en": ("Privacy on this website | SUNOSUNO", "How the SUNOSUNO website uses visitor statistics and handles information."),
 }}
+
+# 計測: Googleタグマネージャー。公開しているサイトだけで動かし、手元の確認は数えない。
+# 広告用のCookieは使わない。EEA・イギリス・スイスでは計測用のCookieも使わない(説明は privacy/)
+GTM = "GTM-MFB329C5"
+NO_COOKIE = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split()
+TAG = f"""<meta name="google-site-verification" content="0_gKEIWPoyGZNhApIIEIFmkDFp1n5xXyu0INvnZ4RMo">
+<script>
+if (location.hostname === "sunosuno.jp") {{
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {{ dataLayer.push(arguments); }}
+  const ads = {{ ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }};
+  gtag("consent", "default", {{ ...ads, analytics_storage: "granted" }});
+  gtag("consent", "default", {{ ...ads, analytics_storage: "denied", region: {json.dumps(NO_COOKIE)} }});
+  dataLayer.push({{ "gtm.start": Date.now(), event: "gtm.js" }});
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id={GTM}";
+  document.head.append(s);
+}}
+</script>"""
 
 SHOTS = {
     "fish": [("記号の魚が泳ぐ水槽", "The aquarium, with fish drawn in symbols"), ("泳ぐ生き物を選ぶ画面", "Choosing which creatures swim"), ("魚の進化先が見える画面", "A fish and what it evolves into")],
@@ -52,7 +74,7 @@ def page(lang, where=""):
     en = lang == "en"
     title, desc = HEAD[where][lang]
     url = f"{BASE}/en/{where}" if en else f"{BASE}/{where}"
-    og = "trivia/og" if where else "home/og"
+    og = "trivia/og" if where == "trivia/" else "home/og"
     store = "https://apps.apple.com/app/" if en else "https://apps.apple.com/jp/app/"
     s = SRC[where]
     if en:
@@ -62,7 +84,8 @@ def page(lang, where=""):
             s = re.sub(rf'{name}="[^"]*" data-en-{key}="([^"]*)"', rf'{name}="\1"', s)
     else:
         s = re.sub(r' data-en(-\w+)?="[^"]*"', "", s)
-    head = f"""<title>{title}</title>
+    head = f"""{TAG}
+<title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="ja" href="{BASE}/{where}">
@@ -84,6 +107,7 @@ def page(lang, where=""):
         "v": version("home"),
         "tv": version("trivia"),
         "en": "en" if en else "",
+        "hl": lang,
         "home": "/en/" if en else "/",
         "trivia": "/en/trivia/" if en else "/trivia/",
         **{f"shots:{app}": shots(app, en) for app in SHOTS},
@@ -112,7 +136,7 @@ for where in SRC:
     for folder, lang in (("", "ja"), ("en/", "en")):
         (ROOT / folder / where).mkdir(parents=True, exist_ok=True)
         (ROOT / folder / where / "index.html").write_text(page(lang, where))
-paths = ["/", "/en/", "/trivia/", "/en/trivia/", "/kartee/", "/kartee-help/", "/privacy-policy.html"]
+paths = ["/", "/en/", "/trivia/", "/en/trivia/", "/privacy/", "/en/privacy/", "/kartee/", "/kartee-help/", "/privacy-policy.html"]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{BASE}{p}</loc></url>\n" for p in paths) + "</urlset>\n")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-print("トップとトリビアを、日本語と英語で書き出しました:", BASE)
+print("トップとトリビアとプライバシーを、日本語と英語で書き出しました:", BASE)
